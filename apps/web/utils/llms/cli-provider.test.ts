@@ -79,7 +79,7 @@ describe("createCliLanguageModel", () => {
       settingSources: [],
       allowedTools: [],
       permissionMode: "default",
-      sandbox: { enabled: true },
+      sandbox: { enabled: true, failIfUnavailable: false },
     });
   });
 
@@ -108,7 +108,7 @@ describe("createCliLanguageModel", () => {
       settingSources: [],
       allowedTools: [],
       permissionMode: "default",
-      sandbox: { enabled: true },
+      sandbox: { enabled: true, failIfUnavailable: false },
       env: {
         CLAUDE_CODE_OAUTH_TOKEN: "sk-ant-oat01-env-token",
         ANTHROPIC_API_KEY: undefined,
@@ -149,7 +149,7 @@ describe("createCliLanguageModel", () => {
       settingSources: [],
       allowedTools: [],
       permissionMode: "default",
-      sandbox: { enabled: true },
+      sandbox: { enabled: true, failIfUnavailable: false },
       env: {
         CLAUDE_CODE_OAUTH_TOKEN: "sk-ant-oat01-user-token",
         ANTHROPIC_API_KEY: undefined,
@@ -168,7 +168,7 @@ describe("createCliLanguageModel", () => {
       allowedTools: ["mcp__inboxzero__searchInbox"],
       mcpServers: { inboxzero: { type: "mcp-server" } },
       permissionMode: "default",
-      sandbox: { enabled: true },
+      sandbox: { enabled: true, failIfUnavailable: false },
       env: {
         CLAUDE_CODE_OAUTH_TOKEN: "sk-ant-oat01-user-token",
         ANTHROPIC_API_KEY: undefined,
@@ -261,7 +261,7 @@ describe("createCliLanguageModel", () => {
       ],
       mcpServers: { inboxzero: mcpServer },
       permissionMode: "default",
-      sandbox: { enabled: true },
+      sandbox: { enabled: true, failIfUnavailable: false },
     });
     expect(doGenerate).toHaveBeenCalledWith("generate-request");
     expect(doStream).toHaveBeenCalledWith("stream-request");

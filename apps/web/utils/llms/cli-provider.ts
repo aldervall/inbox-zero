@@ -224,7 +224,7 @@ function getClaudeCodeSettings(
     settingSources: [],
     allowedTools: [],
     permissionMode: "default",
-    sandbox: { enabled: true },
+    sandbox: { enabled: true, failIfUnavailable: false },
     ...(oauthToken
       ? {
           env: {
