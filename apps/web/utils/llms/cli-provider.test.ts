@@ -83,6 +83,99 @@ describe("createCliLanguageModel", () => {
     });
   });
 
+  it("passes CLAUDE_CODE_OAUTH_TOKEN from env to Claude Code", async () => {
+    const doGenerate = vi.fn().mockResolvedValue({ text: "generated" });
+    const claudeCode = vi.fn(() => ({
+      doGenerate,
+      doStream: vi.fn(),
+    }));
+
+    const { createCliLanguageModel } = await loadCliProviderModule({
+      envOverrides: {
+        CLAUDE_CODE_OAUTH_TOKEN: "sk-ant-oat01-env-token",
+      },
+      claudeModule: { claudeCode },
+    });
+
+    const model = createCliLanguageModel({
+      provider: Provider.CLAUDE_CODE,
+      modelName: "sonnet",
+    }) as any;
+
+    await model.doGenerate("generate-request");
+
+    expect(claudeCode).toHaveBeenCalledWith("sonnet", {
+      settingSources: [],
+      allowedTools: [],
+      permissionMode: "default",
+      sandbox: { enabled: true },
+      env: {
+        CLAUDE_CODE_OAUTH_TOKEN: "sk-ant-oat01-env-token",
+        ANTHROPIC_API_KEY: undefined,
+      },
+    });
+  });
+
+  it("prefers a per-user setup-token over env.CLAUDE_CODE_OAUTH_TOKEN", async () => {
+    const doGenerate = vi.fn().mockResolvedValue({ text: "generated" });
+    const claudeCode = vi.fn(() => ({
+      doGenerate,
+      doStream: vi.fn(),
+    }));
+    const createAiSdkMcpServer = vi.fn(() => ({ type: "mcp-server" }));
+
+    const {
+      createCliLanguageModel,
+      createCliLanguageModelWithTools,
+      getCliLanguageModelApiKey,
+    } = await loadCliProviderModule({
+      envOverrides: {
+        CLAUDE_CODE_OAUTH_TOKEN: "sk-ant-oat01-env-token",
+      },
+      claudeModule: { claudeCode, createAiSdkMcpServer },
+    });
+
+    const model = createCliLanguageModel({
+      provider: Provider.CLAUDE_CODE,
+      modelName: "sonnet",
+      apiKey: "  sk-ant-oat01-user-token  ",
+    });
+
+    expect(getCliLanguageModelApiKey(model)).toBe("sk-ant-oat01-user-token");
+
+    await (model as any).doGenerate("generate-request");
+
+    expect(claudeCode).toHaveBeenLastCalledWith("sonnet", {
+      settingSources: [],
+      allowedTools: [],
+      permissionMode: "default",
+      sandbox: { enabled: true },
+      env: {
+        CLAUDE_CODE_OAUTH_TOKEN: "sk-ant-oat01-user-token",
+        ANTHROPIC_API_KEY: undefined,
+      },
+    });
+
+    await createCliLanguageModelWithTools({
+      provider: Provider.CLAUDE_CODE,
+      modelName: "sonnet",
+      tools: { searchInbox: { inputSchema: {}, execute: vi.fn() } },
+      apiKey: getCliLanguageModelApiKey(model),
+    });
+
+    expect(claudeCode).toHaveBeenLastCalledWith("sonnet", {
+      settingSources: [],
+      allowedTools: ["mcp__inboxzero__searchInbox"],
+      mcpServers: { inboxzero: { type: "mcp-server" } },
+      permissionMode: "default",
+      sandbox: { enabled: true },
+      env: {
+        CLAUDE_CODE_OAUTH_TOKEN: "sk-ant-oat01-user-token",
+        ANTHROPIC_API_KEY: undefined,
+      },
+    });
+  });
+
   it("bridges AI SDK tools to Claude Code through MCP", async () => {
     const doGenerate = vi.fn().mockResolvedValue({
       content: [
@@ -252,6 +345,7 @@ async function loadCliProviderModule({
     CLI_LLM_ENABLED: boolean;
     CODEX_CLI_ALLOW_NPX: boolean;
     CODEX_CLI_PATH: string | undefined;
+    CLAUDE_CODE_OAUTH_TOKEN: string | undefined;
   }>;
   codexModule?: Record<string, unknown>;
   claudeModule?: Record<string, unknown>;
@@ -261,6 +355,7 @@ async function loadCliProviderModule({
       CLI_LLM_ENABLED: true,
       CODEX_CLI_ALLOW_NPX: false,
       CODEX_CLI_PATH: undefined,
+      CLAUDE_CODE_OAUTH_TOKEN: undefined,
       ...envOverrides,
     },
   }));

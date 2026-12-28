@@ -24,6 +24,11 @@ export const LLM_PROVIDER_OPTIONS = [
     label: "OpenAI-Compatible",
     hint: "self-hosted (LM Studio, vLLM, etc.)",
   },
+  {
+    value: "claude-code",
+    label: "Claude Code",
+    hint: "experimental, uses setup-token",
+  },
 ] as const;
 
 const LLM_LINKS: Record<string, string> = {
@@ -68,6 +73,10 @@ const DEFAULT_MODELS = {
     default: "qwen-3.8-27b",
     economy: "gpt-oss-120b",
   },
+  "claude-code": {
+    default: "sonnet",
+    economy: "haiku",
+  },
 } as const;
 
 type DefaultModelProvider = keyof typeof DEFAULT_MODELS;
@@ -98,6 +107,12 @@ export function seedLlmPlaceholderCredentials(
     env.BEDROCK_ACCESS_KEY = "replace-me";
     env.BEDROCK_SECRET_KEY = "replace-me";
     env.BEDROCK_REGION = "us-west-2";
+    return;
+  }
+
+  if (provider === "claude-code") {
+    env.CLI_LLM_ENABLED = "true";
+    env.CLAUDE_CODE_OAUTH_TOKEN = "replace-me";
     return;
   }
 
@@ -133,6 +148,12 @@ export async function promptLlmCredentials(
     env.BEDROCK_ACCESS_KEY = bedrock.accessKey;
     env.BEDROCK_SECRET_KEY = bedrock.secretKey;
     env.BEDROCK_REGION = bedrock.region;
+    return;
+  }
+
+  if (provider === "claude-code") {
+    env.CLI_LLM_ENABLED = "true";
+    env.CLAUDE_CODE_OAUTH_TOKEN = await promptClaudeCodeToken();
     return;
   }
 
@@ -275,4 +296,18 @@ async function promptApiKey(provider: string): Promise<string> {
 
   if (isCancel(apiKey)) cancelSetup();
   return apiKey;
+}
+
+async function promptClaudeCodeToken(): Promise<string> {
+  log.info(
+    "Generate a setup token by running `claude setup-token` in your terminal.",
+  );
+  const token = await text({
+    message: "Claude Code Setup Token (CLAUDE_CODE_OAUTH_TOKEN)",
+    placeholder: "sk-ant-oat01-...",
+    validate: (value) => (!value ? "Setup token is required" : undefined),
+  });
+
+  if (isCancel(token)) cancelSetup();
+  return token;
 }

@@ -21,6 +21,10 @@ type McpBridgeFactory = (
   tools: Record<string, McpBridgedTool>,
 ) => unknown;
 
+type CliModelOptions = {
+  apiKey?: string | null;
+};
+
 // Each CLI provider is a community AI SDK package that is not a dependency of
 // this app. Self-hosters install it themselves, so it is only ever loaded at
 // runtime, after CLI_LLM_ENABLED is checked.
@@ -30,6 +34,7 @@ type CliProviderAdapter = {
   createModel: (
     module: CliProviderModule,
     modelName: string,
+    options?: CliModelOptions,
   ) => LanguageModelV4;
   // Only for CLIs that can execute Inbox Zero's AI SDK tools themselves.
   // Without it, tools passed to the CLI are left for the package to handle.
@@ -37,8 +42,11 @@ type CliProviderAdapter = {
     module: CliProviderModule,
     modelName: string,
     tools: Record<string, McpBridgedTool>,
+    options?: CliModelOptions,
   ) => LanguageModelV4;
 };
+
+const cliModelApiKeys = new WeakMap<LanguageModelV4, string>();
 
 const runtimeImport = (specifier: string): Promise<CliProviderModule> =>
   import(/* webpackIgnore: true */ specifier);
@@ -67,18 +75,13 @@ const CLI_PROVIDER_ADAPTERS: Record<string, CliProviderAdapter> = {
   [Provider.CLAUDE_CODE]: {
     packageName: "ai-sdk-provider-claude-code",
     defaultModel: "sonnet",
-    createModel: (module, modelName) =>
+    createModel: (module, modelName, options) =>
       getFactory(
         module,
         "claudeCode",
         Provider.CLAUDE_CODE,
-      )(modelName, {
-        settingSources: [],
-        allowedTools: [],
-        permissionMode: "default",
-        sandbox: { enabled: true },
-      }),
-    createModelWithTools: (module, modelName, tools) => {
+      )(modelName, getClaudeCodeSettings(options)),
+    createModelWithTools: (module, modelName, tools, options) => {
       const claudeCode = getFactory(module, "claudeCode", Provider.CLAUDE_CODE);
       const createBridge = getFactory(
         module,
@@ -86,20 +89,20 @@ const CLI_PROVIDER_ADAPTERS: Record<string, CliProviderAdapter> = {
         Provider.CLAUDE_CODE,
       ) as McpBridgeFactory;
 
-      const model = claudeCode(modelName, {
-        settingSources: [],
-        allowedTools: Object.keys(tools).map(
-          (name) => `${CLAUDE_CODE_TOOL_NAME_PREFIX}${name}`,
-        ),
-        mcpServers: {
-          [CLAUDE_CODE_MCP_SERVER_NAME]: createBridge(
-            CLAUDE_CODE_MCP_SERVER_NAME,
-            tools,
+      const model = claudeCode(
+        modelName,
+        getClaudeCodeSettings(options, {
+          allowedTools: Object.keys(tools).map(
+            (name) => `${CLAUDE_CODE_TOOL_NAME_PREFIX}${name}`,
           ),
-        },
-        permissionMode: "default",
-        sandbox: { enabled: true },
-      });
+          mcpServers: {
+            [CLAUDE_CODE_MCP_SERVER_NAME]: createBridge(
+              CLAUDE_CODE_MCP_SERVER_NAME,
+              tools,
+            ),
+          },
+        }),
+      );
 
       return wrapWithUnprefixedToolNames({
         model,
@@ -130,12 +133,18 @@ export function assertCliLlmEnabled(provider: string) {
   );
 }
 
+export function getCliLanguageModelApiKey(model: LanguageModelV4) {
+  return cliModelApiKeys.get(model);
+}
+
 export function createCliLanguageModel({
   provider,
   modelName,
+  apiKey,
 }: {
   provider: string;
   modelName: string;
+  apiKey?: string | null;
 }): LanguageModelV4 {
   assertCliLlmEnabled(provider);
   const adapter = getAdapter(provider);
@@ -146,11 +155,11 @@ export function createCliLanguageModel({
     modelPromise ??= importOptionalProviderPackage(
       adapter.packageName,
       provider,
-    ).then((module) => adapter.createModel(module, modelName));
+    ).then((module) => adapter.createModel(module, modelName, { apiKey }));
     return modelPromise;
   };
 
-  return {
+  const wrappedModel = {
     specificationVersion: "v4",
     provider,
     modelId: modelName,
@@ -166,6 +175,13 @@ export function createCliLanguageModel({
       return doStream(...args);
     },
   } as unknown as LanguageModelV4;
+
+  const trimmedApiKey = apiKey?.trim();
+  if (trimmedApiKey) {
+    cliModelApiKeys.set(wrappedModel, trimmedApiKey);
+  }
+
+  return wrappedModel;
 }
 
 // AI SDK tools cannot be auto-bridged at the LanguageModelV4 layer: by the
@@ -176,10 +192,12 @@ export async function createCliLanguageModelWithTools({
   provider,
   modelName,
   tools,
+  apiKey,
 }: {
   provider: string;
   modelName: string;
   tools: Record<string, McpBridgedTool>;
+  apiKey?: string | null;
 }): Promise<LanguageModelV4> {
   assertCliLlmEnabled(provider);
   const adapter = getAdapter(provider);
@@ -189,10 +207,35 @@ export async function createCliLanguageModelWithTools({
   );
 
   if (!adapter.createModelWithTools || Object.keys(tools).length === 0) {
-    return adapter.createModel(module, modelName);
+    return adapter.createModel(module, modelName, { apiKey });
   }
 
-  return adapter.createModelWithTools(module, modelName, tools);
+  return adapter.createModelWithTools(module, modelName, tools, { apiKey });
+}
+
+function getClaudeCodeSettings(
+  options?: CliModelOptions,
+  extra?: Record<string, unknown>,
+) {
+  const oauthToken =
+    options?.apiKey?.trim() || env.CLAUDE_CODE_OAUTH_TOKEN?.trim() || undefined;
+
+  return {
+    settingSources: [],
+    allowedTools: [],
+    permissionMode: "default",
+    sandbox: { enabled: true },
+    ...(oauthToken
+      ? {
+          env: {
+            CLAUDE_CODE_OAUTH_TOKEN: oauthToken,
+            // Prevent a host ANTHROPIC_API_KEY from overriding the OAuth setup-token.
+            ANTHROPIC_API_KEY: undefined,
+          },
+        }
+      : {}),
+    ...extra,
+  };
 }
 
 function getAdapter(provider: string) {

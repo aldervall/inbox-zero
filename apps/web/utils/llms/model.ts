@@ -113,7 +113,11 @@ function selectModel(
     return {
       provider: aiProvider,
       modelName,
-      model: createCliLanguageModel({ provider: aiProvider, modelName }),
+      model: createCliLanguageModel({
+        provider: aiProvider,
+        modelName,
+        apiKey: aiApiKey,
+      }),
     };
   }
 
@@ -349,9 +353,11 @@ function selectModel(
       return {
         provider: Provider.ANTHROPIC,
         modelName,
-        model: createAnthropic({
-          apiKey: resolveApiKey(aiApiKey, env.ANTHROPIC_API_KEY),
-        })(modelName),
+        model: createAnthropic(
+          createAnthropicClientOptions(
+            resolveApiKey(aiApiKey, env.ANTHROPIC_API_KEY),
+          ),
+        )(modelName),
         // Note: Anthropic thinking is disabled by default (not including the config)
       };
     }
@@ -598,6 +604,18 @@ function resolveApiKey(
   return (
     aiApiKey || providerApiKey || env.LLM_API_KEY || process.env.LLM_API_KEY
   );
+}
+
+function createAnthropicClientOptions(apiKey: string | undefined) {
+  if (apiKey?.startsWith("sk-ant-oat")) {
+    return {
+      authToken: apiKey,
+      headers: {
+        "anthropic-beta": "oauth-2025-04-20",
+      },
+    };
+  }
+  return { apiKey };
 }
 
 function getOpenAiCompatibleBaseUrl() {

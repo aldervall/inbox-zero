@@ -188,6 +188,19 @@ describe("updateAiSettingsAction", () => {
     expect(prisma.user.updateMany).not.toHaveBeenCalled();
   });
 
+  it("requires a setup token when switching to Claude Code", async () => {
+    const result = await updateAiSettingsAction({
+      aiProvider: Provider.CLAUDE_CODE,
+      aiModel: "sonnet",
+      aiApiKey: undefined,
+    });
+
+    expect(result?.serverError).toBe(
+      "You must provide a setup token for this provider",
+    );
+    expect(prisma.user.updateMany).not.toHaveBeenCalled();
+  });
+
   it("rejects account-level AI model updates when deployment settings are disabled", async () => {
     mockEnv.NEXT_PUBLIC_AI_MODEL_SETTINGS_DISABLED = true;
 

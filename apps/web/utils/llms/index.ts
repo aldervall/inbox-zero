@@ -65,6 +65,7 @@ import {
 import { Provider } from "@/utils/llms/config";
 import {
   createCliLanguageModelWithTools,
+  getCliLanguageModelApiKey,
   supportsCliToolBridge,
 } from "@/utils/llms/cli-provider";
 import {
@@ -134,6 +135,7 @@ async function bridgeCliToolsIfNeeded<T extends Record<string, Tool>>({
     return { model, tools: undefined, bridged: true };
   }
 
+  const apiKey = getCliLanguageModelApiKey(model);
   const bridged = await createCliLanguageModelWithTools({
     provider,
     modelName,
@@ -145,6 +147,7 @@ async function bridgeCliToolsIfNeeded<T extends Record<string, Tool>>({
         execute?: (input: never, options?: unknown) => unknown;
       }
     >,
+    ...(apiKey ? { apiKey } : {}),
   });
   return { model: bridged, tools: undefined, bridged: true };
 }

@@ -108,6 +108,7 @@ function ModelSectionForm(props: {
     [refetchUser, t],
   );
 
+  const isClaudeCode = aiProvider === Provider.CLAUDE_CODE;
   const globalError = (errors as Record<string, { message?: string }>)[""];
 
   const modelSelectOptions =
@@ -147,24 +148,33 @@ function ModelSectionForm(props: {
               label={t`Model`}
               registerProps={register("aiModel")}
               error={errors.aiModel}
+              placeholder={isClaudeCode ? "sonnet" : undefined}
             />
           )}
 
           <Input
             type="password"
             name="aiApiKey"
-            label={t`API Key`}
+            label={isClaudeCode ? t`Setup Token` : t`API Key`}
             registerProps={register("aiApiKey")}
             error={errors.aiApiKey}
             placeholder={
               hasStoredAiApiKey
-                ? t`Leave blank to keep the current key`
-                : undefined
+                ? isClaudeCode
+                  ? t`Leave blank to keep the current token`
+                  : t`Leave blank to keep the current key`
+                : isClaudeCode
+                  ? "sk-ant-oat01-..."
+                  : undefined
             }
             explainText={
               hasStoredAiApiKey
-                ? t`Leave this blank to keep the current API key, or enter a new key to replace it.`
-                : undefined
+                ? isClaudeCode
+                  ? t`Leave this blank to keep the current setup token, or enter a new token to replace it.`
+                  : t`Leave this blank to keep the current API key, or enter a new key to replace it.`
+                : isClaudeCode
+                  ? t`Run "claude setup-token" and paste the generated token here. Requires CLI_LLM_ENABLED=true on the server.`
+                  : undefined
             }
           />
         </>

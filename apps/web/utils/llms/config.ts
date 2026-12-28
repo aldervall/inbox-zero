@@ -28,4 +28,5 @@ export const providerOptions: { label: string; value: string }[] = [
   { label: "Cerebras", value: Provider.CEREBRAS },
   { label: "OpenRouter", value: Provider.OPENROUTER },
   { label: "Vercel AI Gateway", value: Provider.AI_GATEWAY },
+  { label: "Claude Code", value: Provider.CLAUDE_CODE },
 ];

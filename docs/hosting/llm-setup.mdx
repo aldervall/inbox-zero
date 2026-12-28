@@ -157,7 +157,10 @@ pnpm add ai-sdk-provider-claude-code@4.3.1
 claude auth login
 ```
 
+Or for headless/Docker deployments, generate a long-lived OAuth token with `claude setup-token` and set `CLAUDE_CODE_OAUTH_TOKEN`:
+
 ```env
 CLI_LLM_ENABLED=true
 DEFAULT_LLMS=claude-code:sonnet
+CLAUDE_CODE_OAUTH_TOKEN=sk-ant-oat01-...
 ```

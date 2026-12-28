@@ -86,7 +86,11 @@ export const updateAiSettingsAction = actionClientUser
           existingUser.aiProvider === aiProvider ? existingUser.aiApiKey : null;
 
         if (!nextAiApiKey) {
-          throw new SafeError("You must provide an API key for this provider");
+          throw new SafeError(
+            aiProvider === Provider.CLAUDE_CODE
+              ? "You must provide a setup token for this provider"
+              : "You must provide an API key for this provider",
+          );
         }
       }
 

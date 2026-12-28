@@ -692,6 +692,25 @@ describe("Models", () => {
       expect(result.model).toBeDefined();
     });
 
+    it("should configure Anthropic model with OAuth authToken for Claude setup-token", async () => {
+      const { createAnthropic } = await import("@ai-sdk/anthropic");
+      const userAi = defaultUserAi({
+        aiApiKey: "sk-ant-oat01-setup-token",
+        aiProvider: Provider.ANTHROPIC,
+        aiModel: "claude-sonnet-5",
+      });
+
+      const result = getModel(userAi);
+      expect(result.provider).toBe(Provider.ANTHROPIC);
+      expect(result.modelName).toBe("claude-sonnet-5");
+      expect(createAnthropic).toHaveBeenCalledWith({
+        authToken: "sk-ant-oat01-setup-token",
+        headers: {
+          "anthropic-beta": "oauth-2025-04-20",
+        },
+      });
+    });
+
     it("should configure Bedrock model correctly via env vars", () => {
       const userAi = defaultUserAi();
 

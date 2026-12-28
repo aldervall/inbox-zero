@@ -34,6 +34,7 @@ export const saveAiSettingsBody = z.object({
     Provider.GROQ,
     Provider.CEREBRAS,
     Provider.OPENROUTER,
+    Provider.CLAUDE_CODE,
   ]),
   aiModel: z.string(),
   aiApiKey: z.string().optional(),

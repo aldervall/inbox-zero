@@ -186,6 +186,9 @@ export function generateEnvFile(config: {
     setValue("OPENAI_COMPATIBLE_MODEL", env.OPENAI_COMPATIBLE_MODEL);
   } else if (llmProvider === "cerebras") {
     setValue("CEREBRAS_API_KEY", env.CEREBRAS_API_KEY || env.LLM_API_KEY);
+  } else if (llmProvider === "claude-code") {
+    setValue("CLI_LLM_ENABLED", env.CLI_LLM_ENABLED);
+    setValue("CLAUDE_CODE_OAUTH_TOKEN", env.CLAUDE_CODE_OAUTH_TOKEN);
   }
 
   return content;
@@ -201,6 +204,7 @@ const SENSITIVE_KEYS = new Set([
   "MICROSOFT_CLIENT_SECRET",
   "MICROSOFT_WEBHOOK_CLIENT_STATE",
   "LLM_API_KEY",
+  "CLAUDE_CODE_OAUTH_TOKEN",
   "ANTHROPIC_API_KEY",
   "OPENAI_API_KEY",
   "GOOGLE_API_KEY",
