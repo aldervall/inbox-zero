@@ -1,7 +1,7 @@
 import * as Sentry from "@sentry/nextjs";
 import { beforeSend, beforeSendTransaction } from "@/utils/sentry-scrub";
 
-export function register() {
+export async function register() {
   if (process.env.NEXT_RUNTIME === "nodejs") {
     // this is your Sentry.init call from `sentry.server.config.js|ts`
     Sentry.init({
@@ -16,6 +16,15 @@ export function register() {
       // uncomment the line below to enable Spotlight (https://spotlightjs.com)
       // spotlight: process.env.NODE_ENV === 'development',
     });
+
+    if (
+      process.env.IMAP_HOST &&
+      process.env.NEXT_PHASE !== "phase-production-build"
+    ) {
+      // Imported here because it needs Node.js, and this file also runs on edge.
+      const { startImapWatcher } = await import("@/utils/imap/watcher");
+      startImapWatcher();
+    }
   }
 
   // This is your Sentry.init call from `sentry.edge.config.js|ts`

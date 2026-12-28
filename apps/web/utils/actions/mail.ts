@@ -19,6 +19,7 @@ import {
   saveComposeDraftBody,
   composeDraftParams,
 } from "@/utils/actions/mail.validation";
+import { hasMailFolders } from "@/utils/email-folders";
 import {
   isGoogleProvider,
   isMicrosoftProvider,
@@ -497,9 +498,9 @@ function assertMailboxItemMutationSupported({
   kind: "label" | "folder";
   provider: string;
 }) {
-  if (kind === "folder" && !isMicrosoftProvider(provider)) {
+  if (kind === "folder" && !hasMailFolders(provider)) {
     throw new SafeError(
-      "Folder actions are only available for Outlook accounts.",
+      "Folder actions are only available for Outlook and IMAP accounts.",
     );
   }
 }

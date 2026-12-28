@@ -24,7 +24,7 @@ export type TabMailMessage =
   | {
       type: "hello";
       accountId: string;
-      provider?: "google" | "microsoft";
+      provider?: "google" | "microsoft" | "imap";
     }
   | { type: "ready" }
   | { type: "owner"; accountId: string; ownerId: string; fenced?: true }
@@ -116,7 +116,7 @@ export function bindTabMailOwner(input: {
   bus: TabMailBus;
   ensureAccount?: (input: {
     accountId: string;
-    provider: "google" | "microsoft";
+    provider: "google" | "microsoft" | "imap";
   }) => Promise<void>;
 }): () => void {
   let state: TabOwnerState = {
@@ -242,7 +242,7 @@ export function disposeTabFollowerClient(client: MailClient) {
 
 export function createTabFollowerClient(input: {
   accountId: string;
-  provider?: "google" | "microsoft";
+  provider?: "google" | "microsoft" | "imap";
   bus: TabMailBus;
 }): MailClient {
   let state: TabFollowerState = {
@@ -561,7 +561,7 @@ function announceOwner(
     bus: TabMailBus;
     ensureAccount?: (account: {
       accountId: string;
-      provider: "google" | "microsoft";
+      provider: "google" | "microsoft" | "imap";
     }) => Promise<void>;
   },
   message: Extract<TabMailMessage, { type: "hello" }>,

@@ -3,7 +3,7 @@ import { withEmailProvider } from "@/utils/middleware";
 import { messageQuerySchema } from "@/app/api/messages/validation";
 import { GmailLabel } from "@/utils/gmail/label";
 import type { EmailProvider } from "@/utils/email/types";
-import { isGoogleProvider } from "@/utils/email/provider-types";
+import { isMicrosoftProvider } from "@/utils/email/provider-types";
 import type { Logger } from "@/utils/logger";
 
 export type MessagesResponse = Awaited<ReturnType<typeof getMessages>>;
@@ -52,7 +52,8 @@ async function getMessages({
     // Filter messages based on provider-specific logic
     const incomingMessages = messages.filter((message) => {
       // Provider-specific filtering
-      if (isGoogleProvider(emailProvider.name)) {
+      // For Outlook, we already filter out drafts in the message fetching
+      if (!isMicrosoftProvider(emailProvider.name)) {
         const isSent = message.labelIds?.includes(GmailLabel.SENT);
         const isDraft = message.labelIds?.includes(GmailLabel.DRAFT);
         const isInbox = message.labelIds?.includes(GmailLabel.INBOX);
@@ -63,9 +64,6 @@ async function getMessages({
           // Only show sent message that are in the inbox
           return isInbox;
         }
-      } else if (emailProvider.name === "microsoft") {
-        // For Outlook, we already filter out drafts in the message fetching
-        // No additional filtering needed here
       }
 
       // Return all other messages

@@ -1,7 +1,11 @@
 import {
   isGoogleProvider,
+  isImapProvider,
   isMicrosoftProvider,
 } from "@/utils/email/provider-types";
+import { getImapAccountForEmail } from "@/utils/email-account-client";
+import { processNewImapMail } from "@/utils/imap/process-new-mail";
+import { syncImapMailbox } from "@/utils/imap/sync";
 import type { Logger } from "@/utils/logger";
 import { processHistoryForUser as processGoogleHistoryForUser } from "@/utils/webhook/google/process-history";
 import { processHistoryForUser as processOutlookHistoryForUser } from "@/utils/webhook/outlook/process-history";
@@ -78,6 +82,18 @@ export async function processProviderHistory({
     return;
   }
 
+  if (isImapProvider(provider)) {
+    const emailAccountId = await getEmailAccountIdOrThrow(emailAddress);
+    const { settings } = await getImapAccountForEmail({ emailAccountId });
+    await syncImapMailbox({
+      mailboxId: emailAccountId,
+      settings: settings.imap,
+      logger,
+    });
+    await processNewImapMail({ emailAccountId, logger });
+    return;
+  }
+
   throw new Error(`Unsupported provider: ${provider}`);
 }
 
@@ -88,7 +104,7 @@ async function getEmailAccountIdOrThrow(emailAddress: string) {
   });
 
   if (!emailAccount) {
-    throw new Error("Email account not found for Outlook history processing");
+    throw new Error("Email account not found for history processing");
   }
 
   return emailAccount.id;

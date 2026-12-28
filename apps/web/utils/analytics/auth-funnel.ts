@@ -14,6 +14,8 @@ export function normalizeAuthProvider(value: unknown): AuthFunnelProvider {
     case "microsoft":
     case "apple":
     case "sso":
+    case "imap":
+    case "oidc":
       return value;
     default:
       return "unknown";

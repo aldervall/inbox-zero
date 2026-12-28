@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS profile_state (
 
 CREATE TABLE IF NOT EXISTS accounts (
   account_id TEXT PRIMARY KEY,
-  provider TEXT NOT NULL CHECK (provider IN ('google', 'microsoft')),
+  provider TEXT NOT NULL,
   generation TEXT NOT NULL,
   assistant_cursor TEXT
 );
@@ -460,6 +460,25 @@ export async function migrateMailbox(
   await migrateContactSuggestions(tx);
   await migrateSyncStreamRetryDeadline(tx);
   await migrateGuardedIndexTriggers(tx);
+  await migrateAccountProviderCheck(tx);
+}
+
+// Older databases only accept Google and Microsoft accounts. Replacing the
+// column drops its CHECK without rebuilding a table that others reference.
+async function migrateAccountProviderCheck(tx: SqlTransaction) {
+  const applied = await tx.query(
+    "SELECT 1 FROM schema_migrations WHERE id = 15",
+  );
+  if (applied.length) return;
+  await tx.exec(`
+    ALTER TABLE accounts ADD COLUMN any_provider TEXT NOT NULL DEFAULT '';
+    UPDATE accounts SET any_provider = provider;
+    ALTER TABLE accounts DROP COLUMN provider;
+    ALTER TABLE accounts RENAME COLUMN any_provider TO provider;
+  `);
+  await tx.execute(
+    "INSERT INTO schema_migrations(id, name) VALUES (15, '0015-any-account-provider')",
+  );
 }
 
 async function migrateSyncStreamRetryDeadline(tx: SqlTransaction) {

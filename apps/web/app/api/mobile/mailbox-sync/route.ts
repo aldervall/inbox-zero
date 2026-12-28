@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { InvalidMailboxSyncCursorError } from "@/utils/email/mailbox-sync";
+import {
+  encodeMailboxSyncCursor,
+  InvalidMailboxSyncCursorError,
+} from "@/utils/email/mailbox-sync";
+import { isImapProvider } from "@/utils/email/provider-types";
 import type { EmailProvider } from "@/utils/email/types";
 import { withEmailProvider } from "@/utils/middleware";
 
@@ -25,6 +29,12 @@ const bodySchema = z
       });
     }
   });
+
+const IMAP_START_CURSOR = encodeMailboxSyncCursor({
+  version: 1,
+  provider: "imap",
+  revision: "0",
+});
 
 export type MailboxSyncResponse = Awaited<ReturnType<typeof getData>>;
 
@@ -63,11 +73,21 @@ async function getData({
   limit,
 }: {
   accountId: string;
-  emailProvider: Pick<EmailProvider, "getMailboxSyncPage">;
+  emailProvider: Pick<EmailProvider, "getMailboxSyncPage" | "name">;
   cursor?: string;
   after?: Date;
   limit: number;
 }) {
+  // Without a cursor IMAP reports only later changes, so an app's first sync
+  // walks the whole index from its start.
+  if (!cursor && isImapProvider(emailProvider.name)) {
+    const page = await emailProvider.getMailboxSyncPage({
+      cursor: IMAP_START_CURSOR,
+      limit,
+    });
+    return { accountId, ...page, reset: true };
+  }
+
   const page = await emailProvider.getMailboxSyncPage({
     after,
     cursor,

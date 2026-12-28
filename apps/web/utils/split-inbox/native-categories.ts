@@ -1,4 +1,5 @@
 import { SafeError } from "@/utils/error";
+import { hasMailFolders } from "@/utils/email-folders";
 import type { EmailProvider } from "@/utils/email/types";
 import { GmailLabel } from "@/utils/gmail/label";
 import { isOutlookInboxSection } from "@/utils/outlook/inbox-sections";
@@ -100,10 +101,9 @@ export async function listNativeMailSplits({
     }),
     emailProvider.getLabels(),
   ]);
-  const folders =
-    emailProvider.name === "microsoft"
-      ? flattenOutlookFolders(await emailProvider.getFolders())
-      : [];
+  const folders = hasMailFolders(emailProvider.name)
+    ? flattenOutlookFolders(await emailProvider.getFolders())
+    : [];
 
   const categories: NativeMailCategory[] = [];
   if (emailProvider.name === "google") {
@@ -217,7 +217,7 @@ export async function resolveNativeThreadsQuery({
   }
 
   const labelName = labelNameForCategory(category) ?? category;
-  if (emailProvider.name === "microsoft") {
+  if (hasMailFolders(emailProvider.name)) {
     const folder = flattenOutlookFolders(await emailProvider.getFolders()).find(
       (item) =>
         item.id === category ||

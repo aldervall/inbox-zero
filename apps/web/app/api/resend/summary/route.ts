@@ -25,6 +25,7 @@ import { sendSummaryEmailBody } from "./validation";
 import { createEmailProvider } from "@/utils/email/provider";
 import {
   isGoogleProvider,
+  isImapProvider,
   isMicrosoftProvider,
 } from "@/utils/email/provider-types";
 import type { ParsedMessage } from "@/utils/types";
@@ -221,7 +222,10 @@ async function sendEmail({
     message: ParsedMessage,
     senderAddress = extractEmailAddress(message.headers.from),
   ) => {
-    if (!env.NEXT_PUBLIC_MAIL_APP_ENABLED) {
+    if (
+      !env.NEXT_PUBLIC_MAIL_APP_ENABLED &&
+      !isImapProvider(emailAccount.account.provider)
+    ) {
       const {
         email,
         account: { provider },
@@ -364,7 +368,11 @@ async function getMessages({
     return [];
   }
 
-  if (!isGoogleProvider(provider) && !isMicrosoftProvider(provider)) {
+  if (
+    !isGoogleProvider(provider) &&
+    !isMicrosoftProvider(provider) &&
+    !isImapProvider(provider)
+  ) {
     logger.warn("Skipping summary message fetch: unsupported provider", {
       provider,
     });

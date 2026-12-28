@@ -74,3 +74,12 @@ The scheduledCompletion model checks both orders of one immediate failure
 and the last delayed success on one rule. It assumes an atomic conditional
 update. Allowing completion from ERROR erases an earlier failure and violates
 preserveFailure. Provider delivery and process crashes are outside this model.
+
+The imapProcessing model covers one new IMAP message, two server processes and
+up to six tries that succeed, fail or crash. It exercises nextProcessingStep
+and retryTime. Two processes never work on the message together, it succeeds at
+most once, and until its tries are used up something always leads back to it.
+Ignoring the lease violates `processOnce`, and ignoring the retry limit violates
+`boundedAttempts`. It assumes that a claim is one conditional update, that a
+claim and its saved attempt are not separated by a crash, that a lost attempt
+record does not occur, and that a live run finishes within its 15 minute lease.

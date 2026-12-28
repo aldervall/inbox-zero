@@ -739,7 +739,7 @@ msgstr "{successCount, plural, one {초대장 #개를 보냈어요!} other {초�
 msgid "{successful} of {total} completed; stopped to avoid more requests"
 msgstr "{total}개 중 {successful}개 완료. 추가 요청을 피하기 위해 중단했어요"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "{summary} This usually means your Microsoft 365 organization allowed sign-in, but did not return all of the permissions needed to finish connecting the account."
 msgstr "{summary} 보통 Microsoft 365 조직에서 로그인은 허용했지만 계정 연결을 마치는 데 필요한 권한을 모두 반환하지 않았다는 뜻이에요."
 
@@ -1104,15 +1104,15 @@ msgstr "일주일"
 msgid "Account"
 msgstr "계정"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Account added successfully!"
 msgstr "계정을 추가했어요!"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Account already exists"
 msgstr "이미 존재하는 계정이에요"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Account already linked"
 msgstr "이미 연결된 계정이에요"
 
@@ -1120,28 +1120,28 @@ msgstr "이미 연결된 계정이에요"
 msgid "Account deleted!"
 msgstr "계정을 삭제했어요!"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Account linking failed"
 msgstr "계정 연결에 실패했어요"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Account merged successfully!"
 msgstr "계정을 병합했어요!"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Account not found"
 msgstr "계정을 찾을 수 없어요"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Account options"
 msgstr "계정 옵션"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Account reconnected successfully!"
 msgstr "계정을 다시 연결했어요!"
 
 #: app/(app)/[emailAccountId]/mail/MailAccountTabs.tsx
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 #: components/AccountCommandList.tsx
 #: components/AccountSwitcher.tsx
 msgid "Accounts"
@@ -1283,6 +1283,10 @@ msgstr "사용자 지정 서버 추가"
 #: app/(app)/[emailAccountId]/assistant/RuleStep.tsx
 msgid "Add delay"
 msgstr "지연 추가"
+
+#: app/(app)/accounts/AddAccount.tsx
+msgid "Add email and password"
+msgstr "이메일과 비밀번호 추가"
 
 #: app/(app)/[emailAccountId]/calendars/BookingLinkFields.tsx
 msgid "Add events to"
@@ -1442,7 +1446,7 @@ msgstr "지식 베이스에 추가하는 중..."
 msgid "Additional information used by the AI to categorize senders"
 msgstr "AI가 보낸 사람을 분류할 때 사용하는 추가 정보"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Additional permissions if you later connect other Microsoft features"
 msgstr "나중에 다른 Microsoft 기능을 연결할 경우 필요한 추가 권한"
 
@@ -1451,7 +1455,7 @@ msgstr "나중에 다른 Microsoft 기능을 연결할 경우 필요한 추가 �
 msgid "Admin"
 msgstr "관리자"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Admin approval required"
 msgstr "관리자 승인 필요"
 
@@ -1712,7 +1716,7 @@ msgstr "설정을 저장하는 중 오류가 발생했어요"
 
 #: app/(app)/[emailAccountId]/assistant/BulkRunRules.tsx
 #: app/(app)/[emailAccountId]/calendars/CalendarConnections.tsx
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "An error occurred. Please try again."
 msgstr "오류가 발생했어요. 다시 시도해 주세요."
 
@@ -2036,12 +2040,12 @@ msgstr "“{0}”을(를) 삭제할까요? 이 작업은 되돌릴 수 없어요
 
 #. placeholder {0}: emailAccount.email
 #. placeholder {1}: emailAccount.email
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Are you sure you want to delete \"{0}\"? This is your primary account. You will be logged out and need to log in again. Your oldest remaining account will become your new primary account. All data for \"{1}\" will be permanently deleted from {BRAND_NAME}."
 msgstr "“{0}”을(를) 삭제할까요? 기본 계정이라 로그아웃되며 다시 로그인해야 해요. 남은 계정 중 가장 오래된 계정이 새 기본 계정이 돼요. “{1}”의 모든 데이터가 {BRAND_NAME}에서 영구적으로 삭제돼요."
 
 #. placeholder {0}: emailAccount.email
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Are you sure you want to delete \"{0}\"? This will delete all data for it on {BRAND_NAME}."
 msgstr "“{0}”을(를) 삭제할까요? {BRAND_NAME}에 있는 이 계정의 모든 데이터가 삭제돼요."
 
@@ -2084,7 +2088,7 @@ msgstr "이 서버를 제거할까요? 연결, 자격 증명, 도구가 영구�
 msgid "Ask me anything"
 msgstr "무엇이든 물어보세요"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Ask your Microsoft 365 admin to approve {BRAND_NAME} for the Microsoft Graph permissions below, then try again."
 msgstr "Microsoft 365 관리자에게 아래 Microsoft Graph 권한에 대해 {BRAND_NAME}을(를) 승인해 달라고 요청한 후 다시 시도해 주세요."
 
@@ -2176,7 +2180,7 @@ msgstr "인증 제공업체"
 msgid "Authentication"
 msgstr "인증"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Authentication failed"
 msgstr "인증 실패"
 
@@ -2528,7 +2532,7 @@ msgstr "내 받은편지함 묶기"
 msgid "Bypass Premium"
 msgstr "Premium 우회"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Calendar"
 msgstr "캘린더"
 
@@ -3590,6 +3594,10 @@ msgstr "드라이브 연결"
 msgid "Connect Google Drive"
 msgstr "Google Drive 연결"
 
+#: components/MailboxPasswordForm.tsx
+msgid "Connect mailbox"
+msgstr "메일함 연결"
+
 #: app/(app)/[emailAccountId]/settings/McpSection.tsx
 msgid "Connect MCP"
 msgstr "MCP 연결"
@@ -3900,6 +3908,10 @@ msgstr "이 이메일 작업을 확인하지 못했어요."
 #: app/(app)/[emailAccountId]/compose/useComposeSend.ts
 msgid "Could not confirm this reply was queued. Check the thread delivery status before retrying."
 msgstr "이 답장이 대기열에 추가되었는지 확인하지 못했어요. 다시 시도하기 전에 스레드 전달 상태를 확인해 주세요."
+
+#: components/MailboxPasswordForm.tsx
+msgid "Could not connect the mailbox"
+msgstr "메일함을 연결할 수 없어요"
 
 #. placeholder {0}: integration.displayName
 #: app/(app)/[emailAccountId]/integrations/IntegrationRow.tsx
@@ -4406,7 +4418,7 @@ msgstr "정의"
 #: app/(app)/[emailAccountId]/mail/ThreadActionsMenu.tsx
 #: app/(app)/[emailAccountId]/meetings/MeetingDetail.tsx
 #: app/(app)/[emailAccountId]/settings/DeleteSection.tsx
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 #: app/(app)/organization/[organizationId]/rules/OrgRules.tsx
 #: components/assistant-chat/ChatHistoryItem.tsx
 #: components/assistant-chat/DeleteChatDialog.tsx
@@ -4454,7 +4466,7 @@ msgstr "/{0}을(를) 삭제할까요? 이 작업은 되돌릴 수 없어요."
 msgid "Delete account"
 msgstr "계정 삭제"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Delete Account"
 msgstr "계정 삭제"
 
@@ -4826,7 +4838,7 @@ msgstr "실패한 답장 닫기"
 msgid "Do nothing"
 msgstr "아무 작업도 하지 않음"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Docs and OneDrive"
 msgstr "문서 및 OneDrive"
 
@@ -5166,6 +5178,7 @@ msgstr "AI로 편집"
 #: app/(app)/[emailAccountId]/cold-email-blocker/ColdEmailRejected.tsx
 #: app/(app)/[emailAccountId]/integrations/RequestAccessDialog.tsx
 #: components/assistant-chat/inline-email-card.tsx
+#: components/MailboxPasswordForm.tsx
 #: components/messaging/DeliveryChannelsSetting.tsx
 msgid "Email"
 msgstr "이메일"
@@ -5182,7 +5195,7 @@ msgstr "이메일 + 채팅 앱"
 msgid "Email account"
 msgstr "이메일 계정"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Email account deleted"
 msgstr "이메일 계정을 삭제했어요"
 
@@ -5227,7 +5240,7 @@ msgstr "이메일 주소"
 msgid "Email Analytics"
 msgstr "이메일 분석"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Email and inbox connection"
 msgstr "이메일 및 받은편지함 연결"
 
@@ -5473,7 +5486,7 @@ msgstr "환경"
 #: app/(app)/[emailAccountId]/assistant/ResultDisplay.tsx
 #: app/(app)/[emailAccountId]/assistant/RuleForm.tsx
 #: app/(app)/[emailAccountId]/bulk-unsubscribe/common.tsx
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 #: components/ai-elements/tool.tsx
 msgid "Error"
 msgstr "오류"
@@ -5539,7 +5552,7 @@ msgstr "스니펫을 만드는 중 오류가 발생했어요"
 msgid "Error deleting account: {message}"
 msgstr "계정을 삭제하는 중 오류가 발생했어요: {message}"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Error deleting email account"
 msgstr "이메일 계정을 삭제하는 중 오류가 발생했어요"
 
@@ -5630,6 +5643,10 @@ msgstr "추천 데이터를 불러오는 중 오류가 발생했어요"
 #: app/(app)/[emailAccountId]/assistant/settings/PersonalSignatureSetting.tsx
 msgid "Error loading signature from {providerName}"
 msgstr "{providerName}에서 서명을 불러오는 중 오류가 발생했어요"
+
+#: app/(app)/[emailAccountId]/assistant/settings/PersonalSignatureSetting.tsx
+msgid "Error loading signature from sent emails"
+msgstr "보낸 이메일에서 서명을 불러오는 중 오류가 발생했어요"
 
 #: app/(app)/[emailAccountId]/cold-email-blocker/ColdEmailList.tsx
 msgid "Error marking not cold email!"
@@ -6029,7 +6046,7 @@ msgstr "코드를 생성하지 못했어요"
 msgid "Failed to keep {count, plural, one {# sender} other {# senders}}"
 msgstr "{count, plural, other {발신자 #명을 유지하지 못했어요}}"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Failed to link account. Please try again."
 msgstr "계정을 연결하지 못했어요. 다시 시도해 주세요."
 
@@ -6090,7 +6107,7 @@ msgstr "이메일을 처리하지 못했어요"
 msgid "Failed to process emails. Please try again."
 msgstr "이메일을 처리하지 못했어요. 다시 시도해 주세요."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Failed to receive authentication code. Please try again."
 msgstr "인증 코드를 받지 못했어요. 다시 시도해 주세요."
 
@@ -7544,7 +7561,7 @@ msgstr "잘못된 캘린더 요청"
 msgid "Invalid delay value"
 msgstr "잘못된 지연 값"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Invalid request"
 msgstr "잘못된 요청"
 
@@ -7552,7 +7569,7 @@ msgstr "잘못된 요청"
 msgid "Invalid response"
 msgstr "잘못된 응답"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Invalid response from provider"
 msgstr "제공업체에서 잘못된 응답을 받았어요"
 
@@ -8330,6 +8347,10 @@ msgstr "사용한 LLM 토큰"
 msgid "Load from {providerName}"
 msgstr "{providerName}에서 불러오기"
 
+#: app/(app)/[emailAccountId]/assistant/settings/PersonalSignatureSetting.tsx
+msgid "Load from sent emails"
+msgstr "보낸 이메일에서 불러오기"
+
 #: app/(app)/[emailAccountId]/mail/ThreadList.tsx
 #: app/(app)/[emailAccountId]/stats/LoadStatsButton.tsx
 msgid "Load more"
@@ -8435,7 +8456,7 @@ msgstr "불러오는 중..."
 msgid "Loading…"
 msgstr "불러오는 중…"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Local mailbox still on this device"
 msgstr "이 기기에 아직 남아 있는 로컬 메일함"
 
@@ -8823,15 +8844,15 @@ msgstr "메시지를 클립보드에 복사했어요"
 msgid "Messages can be up to {maxLength} characters."
 msgstr "메시지는 최대 {maxLength}자까지 쓸 수 있어요."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Microsoft app setup needs attention"
 msgstr "Microsoft 앱 설정을 확인해야 해요"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Microsoft connected the account, but did not grant all required permissions to {BRAND_NAME}."
 msgstr "Microsoft에서 계정을 연결했지만 {BRAND_NAME}에 필요한 권한을 모두 부여하지 않았어요."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Microsoft connected the account, but did not grant all required permissions. Reconnect and approve every requested permission. If your organization restricts consent, ask your admin to approve {BRAND_NAME} first."
 msgstr "Microsoft에서 계정을 연결했지만 필요한 권한을 모두 부여하지 않았어요. 다시 연결하고 요청된 모든 권한을 승인해 주세요. 조직에서 동의를 제한한다면 먼저 관리자에게 {BRAND_NAME} 승인을 요청하세요."
 
@@ -8839,15 +8860,15 @@ msgstr "Microsoft에서 계정을 연결했지만 필요한 권한을 모두 부
 msgid "Microsoft denied the request. Please try again or ask your admin to approve access."
 msgstr "Microsoft에서 요청을 거부했어요. 다시 시도하거나 관리자에게 액세스 승인을 요청해 주세요."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Microsoft permissions were not granted"
 msgstr "Microsoft 권한이 부여되지 않았어요"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Microsoft rejected the requested permissions for this app."
 msgstr "Microsoft에서 이 앱에 요청된 권한을 거부했어요."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Microsoft rejected the requested permissions for this app. Ask your admin to verify the delegated Microsoft Graph permissions and redirect URLs, then try again."
 msgstr "Microsoft에서 이 앱에 요청된 권한을 거부했어요. 관리자에게 위임된 Microsoft Graph 권한과 리디렉션 URL을 확인해 달라고 요청한 뒤 다시 시도해 주세요."
 
@@ -8859,7 +8880,7 @@ msgstr "Microsoft에서 AADSTS65004 오류가 발생했어요. 동의 화면이 
 msgid "Microsoft returned an OAuth error. Please try again or contact support."
 msgstr "Microsoft에서 OAuth 오류를 반환했어요. 다시 시도하거나 지원팀에 문의해 주세요."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Microsoft sign-in was canceled before {BRAND_NAME} received the required permissions. Please try again and complete the consent screen."
 msgstr "{BRAND_NAME}이 필요한 권한을 받기 전에 Microsoft 로그인이 취소됐어요. 다시 시도하고 동의 화면을 완료해 주세요."
 
@@ -8937,7 +8958,7 @@ msgstr "더 많은 작업"
 msgid "More message actions"
 msgstr "메시지 작업 더 보기"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "More Microsoft permissions are required"
 msgstr "Microsoft 권한이 더 필요해요"
 
@@ -10003,7 +10024,7 @@ msgstr "메일 열기"
 msgid "Open message"
 msgstr "메시지 열기"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Open Microsoft admin approval"
 msgstr "Microsoft 관리자 승인 열기"
 
@@ -10053,7 +10074,7 @@ msgstr "{firstOpened}에 열람함"
 msgid "Opening the email on screen"
 msgstr "화면에서 이메일을 여는 중"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Operation completed successfully."
 msgstr "작업이 완료됐어요."
 
@@ -10151,6 +10172,10 @@ msgstr "{page}/{0} 페이지"
 #: components/ai-elements/tool.tsx
 msgid "Parameters"
 msgstr "매개변수"
+
+#: components/MailboxPasswordForm.tsx
+msgid "Password"
+msgstr "비밀번호"
 
 #: app/(app)/[emailAccountId]/assistant/TestCustomEmailForm.tsx
 msgid "Paste in email content or write your own. e.g. Receipt from Stripe for $49"
@@ -10849,6 +10874,10 @@ msgstr "이 답장을 보내려면 계정을 다시 연결하세요"
 #: app/(app)/[emailAccountId]/meetings/page.tsx
 msgid "Reconnect your calendar"
 msgstr "캘린더 다시 연결"
+
+#: components/PermissionsConsent.tsx
+msgid "Reconnect your mailbox"
+msgstr "메일함 다시 연결"
 
 #: app/(app)/[emailAccountId]/integrations/IntegrationRow.tsx
 msgid "Reconnecting..."
@@ -12192,6 +12221,10 @@ msgid "Set your email signature to include in all drafted messages. For Outlook,
 msgstr "작성되는 모든 메시지에 포함할 이메일 서명을 설정하세요. Outlook의 경우 최근 보낸 이메일에서 가져오거나 직접 입력할 수 있어요."
 
 #: app/(app)/[emailAccountId]/assistant/settings/PersonalSignatureSetting.tsx
+msgid "Set your email signature to include in all drafted messages. We can extract it from recent sent emails or you can enter it manually."
+msgstr "작성되는 모든 메시지에 포함할 이메일 서명을 설정하세요. 최근 보낸 이메일에서 가져오거나 직접 입력할 수 있어요."
+
+#: app/(app)/[emailAccountId]/assistant/settings/PersonalSignatureSetting.tsx
 msgid "Set your email signature to include in all drafted messages. You can load signatures from Gmail or enter manually."
 msgstr "작성되는 모든 메시지에 포함할 이메일 서명을 설정하세요. Gmail에서 서명을 불러오거나 직접 입력할 수 있어요."
 
@@ -12240,7 +12273,7 @@ msgstr "설정을 업데이트했어요!"
 msgid "Settings updated! Please check it works on the Assistant page."
 msgstr "설정을 업데이트했어요! 어시스턴트 페이지에서 제대로 작동하는지 확인해 주세요."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Setup"
 msgstr "설정"
 
@@ -12794,7 +12827,7 @@ msgstr "구독이 만료되었어요"
 msgid "Subscription Issue"
 msgstr "구독 문제"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Success"
 msgstr "성공"
 
@@ -13002,11 +13035,11 @@ msgstr "일치하는 항목:"
 msgid "That's {emailCount, plural, one {# email} other {# emails}} you won't get again."
 msgstr "앞으로 이메일 {emailCount, plural, other {#개}}를 더 이상 받지 않아요."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "The account was deleted. Sign out to finish removing its mail from this device."
 msgstr "계정이 삭제되었어요. 이 기기에서 해당 메일을 완전히 제거하려면 로그아웃하세요."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "The authentication request was invalid. Please try again."
 msgstr "인증 요청이 유효하지 않았어요. 다시 시도해 주세요."
 
@@ -13026,7 +13059,7 @@ msgstr "답장 초안을 메시징 채널로 보내지 못했어요."
 msgid "The drafts will appear in your inbox, written in your tone.<0/>Our AI learns from your previous conversations to draft the best reply."
 msgstr "초안은 내 말투로 작성되어 받은편지함에 표시돼요.<0/>AI가 이전 대화를 학습해 가장 알맞은 답장 초안을 작성해요."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "The email account has been deleted successfully."
 msgstr "이메일 계정을 삭제했어요."
 
@@ -13057,6 +13090,10 @@ msgstr "연동이 연결되어 있지 않아요. 연동 페이지에서 연결�
 #: app/(app)/[emailAccountId]/compose/useComposeDraft.ts
 msgid "The local draft will be discarded. A mailbox draft may still exist; check Drafts in Gmail or Outlook."
 msgstr "로컬 초안은 삭제돼요. 메일함에 초안이 남아 있을 수 있으니 Gmail 또는 Outlook의 임시보관함을 확인하세요."
+
+#: components/PermissionsConsent.tsx
+msgid "The mail server no longer accepts the saved password. Enter your current password to continue."
+msgstr "메일 서버가 저장된 비밀번호를 더 이상 허용하지 않아요. 계속하려면 현재 비밀번호를 입력하세요."
 
 #: app/(app)/[emailAccountId]/meetings/page.tsx
 msgid "The meeting notetaker is turned off on this server. Set NEXT_PUBLIC_MEETING_RECORDER_ENABLED=true and see the self-hosting docs to configure it."
@@ -13234,15 +13271,15 @@ msgstr "이 규칙은 AI가 생성했어요. 필요에 맞게 자유롭게 조�
 msgid "Thinking..."
 msgstr "생각 중..."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "This account doesn't exist in {BRAND_NAME} yet. Please select 'No, it's a new account' instead."
 msgstr "이 계정은 아직 {BRAND_NAME}에 없어요. 대신 ‘아니요, 새 계정이에요’를 선택해 주세요."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "This account is already linked to another {BRAND_NAME} profile. Sign in to that profile, use a different email account, or contact support if you need help."
 msgstr "이 계정은 이미 다른 {BRAND_NAME} 프로필에 연결되어 있어요. 해당 프로필로 로그인하거나, 다른 이메일 계정을 사용하거나, 도움이 필요하면 지원팀에 문의하세요."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "This account is already linked to your profile."
 msgstr "이 계정은 이미 내 프로필에 연결되어 있어요."
 
@@ -14221,6 +14258,10 @@ msgstr "프롬프트 사용"
 msgid "Use public channel"
 msgstr "공개 채널 사용"
 
+#: app/(app)/accounts/AddAccount.tsx
+msgid "Use the password of your mailbox on the mail server."
+msgstr "메일 서버의 메일함 비밀번호를 사용하세요."
+
 #: app/(app)/[emailAccountId]/drive/ConnectDrive.tsx
 msgid "Use your existing folders"
 msgstr "기존 폴더 사용"
@@ -14477,11 +14518,11 @@ msgstr "답변을 저장하지 못했지만 계속 진행할 수 있어요."
 msgid "We couldn't send your message. Please try again."
 msgstr "메시지를 보내지 못했어요. 다시 시도해 주세요."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "We couldn't validate the account authorization response. Please try linking the account again."
 msgstr "계정 인증 응답을 확인하지 못했어요. 계정을 다시 연결해 주세요."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "We couldn't validate the account authorization response. Please try linking the account again. If the problem continues, contact support."
 msgstr "계정 인증 응답을 확인하지 못했어요. 계정을 다시 연결해 주세요. 문제가 계속되면 지원팀에 문의하세요."
 
@@ -14851,7 +14892,7 @@ msgstr "작성 스타일을 저장했어요!"
 msgid "Wrong"
 msgstr "잘못됨"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Wrong account signed in"
 msgstr "잘못된 계정으로 로그인했어요"
 
@@ -14969,7 +15010,7 @@ msgstr "{BRAND_NAME}이(가) 작동하려면 로그인하고 모든 권한을 �
 msgid "You need to set an AI API key to use this feature."
 msgstr "이 기능을 사용하려면 AI API 키를 설정해야 해요."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "You signed in with a different account than the one you were reconnecting. Sign out of that provider, or pick the original account, and try again."
 msgstr "다시 연결하려던 계정과 다른 계정으로 로그인했어요. 해당 제공업체에서 로그아웃하거나 원래 계정을 선택한 뒤 다시 시도하세요."
 
@@ -15030,11 +15071,11 @@ msgstr "회원님의 액세스는 다른 사람이 설정한 요금제를 통해
 msgid "Your access to this conversation has ended."
 msgstr "이 대화에 대한 액세스가 종료되었어요."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Your account permissions were refreshed."
 msgstr "계정 권한을 새로 고쳤어요."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Your accounts have been merged."
 msgstr "계정이 병합되었어요."
 
@@ -15092,11 +15133,11 @@ msgstr "라이선스가 활성화되었어요"
 msgid "Your meeting notetaker is still enabled. Connect a calendar so it can find upcoming meetings."
 msgstr "회의 노트 기능은 계속 켜져 있어요. 예정된 회의를 찾을 수 있도록 캘린더를 연결하세요."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Your Microsoft 365 organization requires admin approval before {BRAND_NAME} can access this account."
 msgstr "{BRAND_NAME}이(가) 이 계정에 접근하려면 Microsoft 365 조직의 관리자 승인이 필요해요."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Your Microsoft 365 organization requires admin approval before {BRAND_NAME} can access this account. Ask your Microsoft 365 admin to approve {BRAND_NAME}, then try again."
 msgstr "{BRAND_NAME}이(가) 이 계정에 접근하려면 Microsoft 365 조직의 관리자 승인이 필요해요. Microsoft 365 관리자에게 {BRAND_NAME} 승인을 요청한 후 다시 시도하세요."
 
@@ -15108,7 +15149,7 @@ msgstr "Microsoft 365 테넌트에서 관리자 승인이 필요해요. 관리�
 msgid "Your Microsoft account is connected, but {BRAND_NAME} is missing one or more required Microsoft 365 permissions."
 msgstr "Microsoft 계정은 연결되었지만 {BRAND_NAME}에 필요한 Microsoft 365 권한이 하나 이상 부족해요."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Your new account has been linked."
 msgstr "새 계정이 연결되었어요."
 

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ActionType, LogicalOperator } from "@/generated/prisma/enums";
-import { isMicrosoftProvider } from "@/utils/email/provider-types";
+import { hasMailFolders } from "@/utils/email-folders";
 import { isDefined } from "@/utils/types";
 import {
   getOnlyIntegrationToolSpec,
@@ -261,7 +261,7 @@ function createActionFieldShape(
     webhookUrl: trimmedStringField(
       "The webhook URL. Required for CALL_WEBHOOK.",
     ),
-    ...(isMicrosoftProvider(provider) && {
+    ...(hasMailFolders(provider) && {
       folderName: trimmedStringField(
         "The folder name. Required for MOVE_FOLDER.",
       ),

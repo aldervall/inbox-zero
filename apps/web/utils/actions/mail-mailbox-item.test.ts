@@ -190,7 +190,7 @@ describe("mailbox item actions", () => {
     });
 
     expect(result?.serverError).toBe(
-      "Folder actions are only available for Outlook accounts.",
+      "Folder actions are only available for Outlook and IMAP accounts.",
     );
     expect(mockDeleteFolder).not.toHaveBeenCalled();
   });

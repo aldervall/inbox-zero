@@ -27,8 +27,17 @@ type PooledConnection = {
 const IDLE_CLOSE_MS = 60_000;
 const IMPLICIT_TLS_PORT = 993;
 
-const connections = new Map<string, Promise<PooledConnection>>();
-const queues = new Map<string, Promise<unknown>>();
+declare global {
+  var imapConnections: Map<string, Promise<PooledConnection>> | undefined;
+  var imapQueues: Map<string, Promise<unknown>> | undefined;
+}
+
+// Startup code, routes and actions can each load their own copy of this module.
+// Only one queue per mailbox keeps a sync from overlapping a move.
+globalThis.imapConnections ??= new Map();
+globalThis.imapQueues ??= new Map();
+const connections = globalThis.imapConnections;
+const queues = globalThis.imapQueues;
 
 export async function connectImap(settings: ImapSettings): Promise<ImapFlow> {
   const secure =

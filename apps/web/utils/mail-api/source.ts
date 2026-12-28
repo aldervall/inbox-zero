@@ -350,12 +350,13 @@ export function createEmailProviderMailboxSource(input: {
           messages.push(...batched);
           // OutlookProvider.getMessagesBatch only skips missing-item errors
           // (`isOutlookItemNotFoundError`) and rethrows all other errors, so
-          // omitted Microsoft keys are already confirmed missing. Gmail's batch
+          // omitted Microsoft keys are already confirmed missing, as are omitted
+          // IMAP keys, which come from our own index. Gmail's batch
           // helper skips non-retryable per-item errors too, so verify omitted
           // Gmail keys individually.
           for (const key of keys) {
             if (foundIds.has(key.messageId)) continue;
-            if (provider.name === "microsoft") {
+            if (provider.name !== "google") {
               unresolved.push({ key, reason: "not_found" as const });
               continue;
             }
@@ -588,9 +589,10 @@ async function catchUpCheckpoint(
         : page.cursor;
     }
   } catch (error) {
-    if (provider.name === "microsoft") throw error;
+    if (provider.name !== "google") throw error;
     // Fall back to the newest numeric Gmail history id we already fetched.
   }
+  if (provider.name !== "google") return null;
   return encodedGmailCursorFromMessages(messages);
 }
 

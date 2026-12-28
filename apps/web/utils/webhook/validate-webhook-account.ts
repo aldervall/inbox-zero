@@ -20,6 +20,7 @@ import { logErrorWithDedupe } from "@/utils/log-error-with-dedupe";
 import type { Prisma } from "@/generated/prisma/client";
 import {
   isGoogleProvider,
+  isImapProvider,
   isMicrosoftProvider,
 } from "@/utils/email/provider-types";
 
@@ -332,6 +333,10 @@ async function createEmailProviderForWebhookCleanup({
   if (isMicrosoftProvider(provider)) {
     const client = await getOutlookClientForEmail({ emailAccountId, logger });
     return new OutlookProvider(client, logger);
+  }
+
+  if (isImapProvider(provider)) {
+    return createEmailProvider({ emailAccountId, provider, logger });
   }
 
   return null;

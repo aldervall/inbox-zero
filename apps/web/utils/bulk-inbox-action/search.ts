@@ -1,5 +1,5 @@
 import type { EmailProvider } from "@/utils/email/types";
-import { isGoogleProvider } from "@/utils/email/provider-types";
+import { isGoogleProvider, isImapProvider } from "@/utils/email/provider-types";
 import type { BulkInboxActionSearch } from "@/utils/bulk-inbox-action/validation";
 import { normalizeOutlookSearchInput } from "@/utils/outlook/assistant-search";
 import { resolveOutlookFolderId } from "@/utils/outlook/search-scope";
@@ -22,6 +22,22 @@ export async function searchBulkInboxActionPage({
       query: search.query,
       maxResults: pageSize,
       pageToken: pageToken ?? undefined,
+    });
+  }
+
+  if (isImapProvider(provider)) {
+    const folderId = await resolveOutlookFolderId({
+      emailProvider,
+      folderName: search.folderName,
+    });
+    return emailProvider.searchMessages({
+      query: search.query,
+      maxResults: pageSize,
+      pageToken: pageToken ?? undefined,
+      fromEmail: search.fromEmail ?? undefined,
+      readState: search.readState ?? undefined,
+      labelName: search.categoryName ?? undefined,
+      ...(folderId && { folderId }),
     });
   }
 

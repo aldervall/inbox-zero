@@ -48,6 +48,7 @@ import {
   deleteMailboxItemAction,
   updateMailboxItemAction,
 } from "@/utils/actions/mail";
+import { hasMailFolders } from "@/utils/email-folders";
 import {
   isGoogleProvider,
   isMicrosoftProvider,
@@ -341,7 +342,9 @@ export const MailShellSidebar = memo(function MailShellSidebar({
       hrefFor={hrefFor}
       onNavigate={inSheet ? navigateFromSheet : onNavigate}
       labels={isAllAccounts ? NO_LABELS : allLabels}
-      folders={isAllAccounts || !isOutlook ? NO_FOLDERS : folders}
+      folders={
+        isAllAccounts || !hasMailFolders(provider) ? NO_FOLDERS : folders
+      }
       countsById={isAllAccounts ? NO_COUNTS : countsById}
       categories={
         isAllAccounts

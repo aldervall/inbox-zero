@@ -4,6 +4,7 @@ import prisma from "@/utils/prisma";
 import { ActionType, DraftEmailStatus } from "@/generated/prisma/enums";
 import { createEmailProvider } from "@/utils/email/provider";
 import { classifyEmailAccountProviderIssue } from "@/utils/email/provider-health";
+import type { EmailProvider } from "@/utils/email/types";
 import { isDraftUnmodified } from "@/utils/ai/choose-rule/draft-management";
 import type { Logger } from "@/utils/logger";
 import { subDays } from "date-fns/subDays";
@@ -324,7 +325,7 @@ export async function cleanupConfiguredAIDraftsForAccount({
     if (
       classifyEmailAccountProviderIssue({
         error,
-        provider: emailAccount.account.provider as "google" | "microsoft",
+        provider: emailAccount.account.provider as EmailProvider["name"],
       })
     ) {
       logger.warn("Skipping draft cleanup: account needs reconnect", {

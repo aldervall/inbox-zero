@@ -1,19 +1,24 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { InvalidMailboxSyncCursorError } from "@/utils/email/mailbox-sync";
+import {
+  decodeMailboxSyncCursor,
+  InvalidMailboxSyncCursorError,
+} from "@/utils/email/mailbox-sync";
 
-const { getMailboxSyncPageMock } = vi.hoisted(() => ({
-  getMailboxSyncPageMock: vi.fn(),
-}));
+const { getMailboxSyncPageMock, provider } = vi.hoisted(() => {
+  const getMailboxSyncPageMock = vi.fn();
+  return {
+    getMailboxSyncPageMock,
+    provider: { name: "google", getMailboxSyncPage: getMailboxSyncPageMock },
+  };
+});
 
 vi.mock("@/utils/middleware", async () => {
   const { createWithEmailProviderTestMiddleware } = await vi.importActual<
     typeof import("@/__tests__/helpers")
   >("@/__tests__/helpers");
 
-  return createWithEmailProviderTestMiddleware({
-    getMailboxSyncPage: getMailboxSyncPageMock,
-  });
+  return createWithEmailProviderTestMiddleware(provider);
 });
 
 import { POST } from "./route";
@@ -21,6 +26,7 @@ import { POST } from "./route";
 describe("POST /api/mobile/mailbox-sync", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    provider.name = "google";
     getMailboxSyncPageMock.mockResolvedValue({
       cursor: "next-cursor",
       deletedMessageIds: ["deleted-1"],
@@ -55,6 +61,21 @@ describe("POST /api/mobile/mailbox-sync", () => {
       reset: false,
       upsertedMessages: [],
     });
+  });
+
+  it("starts an IMAP sync from the beginning of the index", async () => {
+    provider.name = "imap";
+    const response = await POST(
+      new NextRequest("http://localhost:3000/api/mobile/mailbox-sync", {
+        method: "POST",
+        body: JSON.stringify({ after: "2026-07-01T00:00:00.000Z", limit: 50 }),
+      }),
+      {} as never,
+    );
+
+    const [{ cursor }] = getMailboxSyncPageMock.mock.calls[0];
+    expect(decodeMailboxSyncCursor(cursor, "imap").revision).toBe("0");
+    await expect(response.json()).resolves.toMatchObject({ reset: true });
   });
 
   it("continues from an opaque cursor without requiring a date", async () => {

@@ -834,6 +834,37 @@ describe("sqlite mail store", () => {
     await rm(directory, { recursive: true, force: true });
   });
 
+  it("accepts IMAP accounts in a database created before they existed", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "mail-sqlite-"));
+    const path = join(directory, "mail.db");
+    createLegacyMailboxWithoutExternalUrl(path);
+
+    const store = await createSqliteMailStore(createNodeSqliteDriver(path));
+    await store.ensureAccount({
+      accountId: "acc-2",
+      provider: "imap",
+      generation: "g1",
+    });
+    await store.close();
+    const db = new DatabaseSync(path);
+    expect(
+      db
+        .prepare(
+          "SELECT account_id, provider FROM accounts ORDER BY account_id",
+        )
+        .all()
+        .map((row) => ({ ...row })),
+    ).toEqual([
+      { account_id: "acc-1", provider: "microsoft" },
+      { account_id: "acc-2", provider: "imap" },
+    ]);
+    expect(
+      db.prepare("SELECT COUNT(*) AS count FROM messages").get()?.count,
+    ).toBe(1);
+    db.close();
+    await rm(directory, { recursive: true, force: true });
+  });
+
   it("rejects stale sync pages that do not start from the stored checkpoint", async () => {
     const store = await createSqliteMailStore(createNodeSqliteDriver());
     await store.ensureAccount({

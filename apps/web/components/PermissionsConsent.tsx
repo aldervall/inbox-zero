@@ -5,16 +5,23 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { MailboxPasswordForm } from "@/components/MailboxPasswordForm";
 import { PageHeading, TypographyP } from "@/components/Typography";
 import { useAccount } from "@/providers/EmailAccountProvider";
 import { toastError } from "@/components/Toast";
 import { getAccountLinkingUrl } from "@/utils/account-linking";
 import { BRAND_NAME } from "@/utils/branding";
+import { isImapProvider } from "@/utils/email/provider-types";
 import { redirectToSafeUrl } from "@/utils/redirect";
 
 export function PermissionsConsent() {
   const { t } = useLingui();
-  const { emailAccountId, provider, isLoading: accountLoading } = useAccount();
+  const {
+    emailAccountId,
+    provider,
+    userEmail,
+    isLoading: accountLoading,
+  } = useAccount();
   const [isReconnecting, setIsReconnecting] = useState(false);
   const isMicrosoft = provider === "microsoft";
 
@@ -22,8 +29,7 @@ export function PermissionsConsent() {
     setIsReconnecting(true);
 
     try {
-      const accountProvider = provider === "microsoft" ? "microsoft" : "google";
-      const url = await getAccountLinkingUrl(accountProvider, {
+      const url = await getAccountLinkingUrl(provider, {
         reconnectEmailAccountId: emailAccountId,
       });
       redirectToSafeUrl(url, { allowExternal: true });
@@ -39,6 +45,25 @@ export function PermissionsConsent() {
       setIsReconnecting(false);
     }
   };
+
+  if (isImapProvider(provider)) {
+    return (
+      <div className="mx-auto flex w-full max-w-sm flex-col gap-6">
+        <div className="text-center">
+          <PageHeading>
+            <Trans>Reconnect your mailbox</Trans>
+          </PageHeading>
+          <TypographyP className="mt-4">
+            <Trans>
+              The mail server no longer accepts the saved password. Enter your
+              current password to continue.
+            </Trans>
+          </TypographyP>
+        </div>
+        <MailboxPasswordForm email={userEmail} />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col items-center justify-center">

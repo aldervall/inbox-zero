@@ -6,12 +6,28 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { toastError } from "@/components/Toast";
 import Image from "next/image";
+import { MailIcon } from "lucide-react";
+import { MailboxPasswordForm } from "@/components/MailboxPasswordForm";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { MutedText } from "@/components/Typography";
 import { getAccountLinkingUrl } from "@/utils/account-linking";
 import { isGoogleProvider } from "@/utils/email/provider-types";
 import { redirectToSafeUrl } from "@/utils/redirect";
 
-export function AddAccount({ helperText }: { helperText: ReactNode }) {
+export function AddAccount({
+  helperText,
+  imapEnabled = false,
+}: {
+  helperText: ReactNode;
+  imapEnabled?: boolean;
+}) {
   const [isLoadingGoogle, setIsLoadingGoogle] = useState(false);
   const [isLoadingMicrosoft, setIsLoadingMicrosoft] = useState(false);
   const { t } = useLingui();
@@ -80,6 +96,29 @@ export function AddAccount({ helperText }: { helperText: ReactNode }) {
           </span>
         </Button>
       </div>
+
+      {imapEnabled && (
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="outline" Icon={MailIcon}>
+              <Trans>Add email and password</Trans>
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>
+                <Trans>Add email and password</Trans>
+              </DialogTitle>
+              <DialogDescription>
+                <Trans>
+                  Use the password of your mailbox on the mail server.
+                </Trans>
+              </DialogDescription>
+            </DialogHeader>
+            <MailboxPasswordForm />
+          </DialogContent>
+        </Dialog>
+      )}
 
       <MutedText>{helperText}</MutedText>
     </div>

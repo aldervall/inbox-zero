@@ -35,6 +35,14 @@ export function hasAppleOauthConfig() {
   );
 }
 
+export function hasOidcConfig() {
+  return (
+    isConfiguredValue(env.OIDC_ISSUER_URL) &&
+    isConfiguredValue(env.OIDC_CLIENT_ID) &&
+    isConfiguredValue(env.OIDC_CLIENT_SECRET)
+  );
+}
+
 export function isConfiguredOauthValue(value: string | undefined) {
   return isConfiguredValue(value);
 }

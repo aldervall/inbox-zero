@@ -65,6 +65,7 @@ import type { EmailLabel } from "@/providers/email-label-types";
 import { useAccount } from "@/providers/EmailAccountProvider";
 import {
   isGoogleProvider,
+  isImapProvider,
   isMicrosoftProvider,
 } from "@/utils/email/provider-types";
 import { Tooltip } from "@/components/Tooltip";
@@ -181,6 +182,7 @@ function UnsubscribeButton<T extends Row>({
   emailAccountId: string;
 }) {
   const { t } = useLingui();
+  const { provider } = useAccount();
   const [resubscribeDialogOpen, setResubscribeDialogOpen] = useState(false);
 
   const {
@@ -209,6 +211,9 @@ function UnsubscribeButton<T extends Row>({
   const senderName = item.fromName || extractNameFromEmail(item.name);
 
   const isBlock = !isUnsubscribed && !hasUnsubscribeLink;
+  // Blocking relies on a mail server filter, which IMAP does not offer.
+  if (isBlock && hasUnsubscribeAccess && isImapProvider(provider)) return null;
+
   const buttonClassName = cn(
     "w-[120px] justify-center",
     isBlock && "border-dashed",
@@ -416,7 +421,8 @@ export function MoreDropdown<T extends Row>({
     emailAccountId,
     filter: filter ?? "all",
   });
-  const showAutoArchive = typeof hasUnsubscribeAccess === "boolean";
+  const showAutoArchive =
+    typeof hasUnsubscribeAccess === "boolean" && !isImapProvider(provider);
 
   const handleLabelClick = async (label: EmailLabel) => {
     const activeFilter = getActiveLabelFilter(item, label);

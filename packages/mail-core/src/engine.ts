@@ -109,7 +109,7 @@ export type MailDiagnostics = {
 
 /** How far one account's local mailbox may lag its provider. */
 export type MailSyncFreshness = {
-  provider: "google" | "microsoft";
+  provider: "google" | "microsoft" | "imap";
   connection: "ready" | "offline" | "blocked_auth";
   /** Null when no inbox mail is stored. */
   newestInboxMessageAgeMs: number | null;

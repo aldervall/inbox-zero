@@ -10,7 +10,7 @@ import {
 } from "@/utils/imap/messages";
 import { parseSource } from "@/utils/imap/parse";
 import type { MailServerSettings } from "@/utils/imap/settings";
-import { indexUids } from "@/utils/imap/sync";
+import { indexFolders, indexUids } from "@/utils/imap/sync";
 import type { OutlookSystemFolder } from "@/utils/outlook/folders";
 import prisma from "@/utils/prisma";
 
@@ -170,6 +170,9 @@ export class ImapMailboxClient {
   async getOrCreateRoleFolder(role: OutlookSystemFolder): Promise<ImapFolder> {
     const existing = await this.getRoleFolder(role);
     if (existing) return existing;
+    await this.connected((client) => indexFolders(client, this.mailboxId));
+    const discovered = await this.getRoleFolder(role);
+    if (discovered) return discovered;
     if (role === "INBOX") throw new Error("The mailbox has no inbox");
     const created = await this.createFolder(DEFAULT_FOLDER_NAME[role]);
     return prisma.imapFolder.update({
@@ -180,6 +183,7 @@ export class ImapMailboxClient {
 
   async createFolder(path: string | string[]): Promise<ImapFolder> {
     return this.connected(async (client) => {
+      await indexFolders(client, this.mailboxId);
       const created = await client.mailboxCreate(path);
       const status = await client.status(created.path, { uidValidity: true });
       const listed = (await client.list()).find(
@@ -197,6 +201,44 @@ export class ImapMailboxClient {
         create: { ...data, path: created.path, mailboxId: this.mailboxId },
         update: data,
       });
+    });
+  }
+
+  /** Deletes a folder after moving all its mail, indexed or not, to Trash. */
+  async deleteFolder(folder: ImapFolder) {
+    const trash = await this.getOrCreateRoleFolder("TRASH");
+    await this.connected(async (client) => {
+      const lock = await client.getMailboxLock(folder.path);
+      try {
+        while (true) {
+          const remaining = await client.search({ all: true }, { uid: true });
+          // A failed search returns false, which must not pass for empty.
+          if (!remaining) {
+            throw new Error("The mail server could not list the folder");
+          }
+          if (!remaining.length) break;
+          const moved = await client.messageMove("1:*", trash.path);
+          if (!moved) {
+            throw new Error("The mail server refused to move the mail");
+          }
+          for (const [from, to] of moved.uidMap ?? []) {
+            await prisma.imapMessage.updateMany({
+              where: { folderId: folder.id, uid: from },
+              data: { folderId: trash.id, uid: to },
+            });
+          }
+          // The server must confirm the folder is empty before it is deleted.
+          await client.noop();
+        }
+      } finally {
+        lock.release();
+      }
+      await prisma.imapMessage.updateMany({
+        where: { folderId: folder.id },
+        data: { uid: null },
+      });
+      await client.mailboxDelete(folder.path);
+      await prisma.imapFolder.delete({ where: { id: folder.id } });
     });
   }
 

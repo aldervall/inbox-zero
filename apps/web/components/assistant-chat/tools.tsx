@@ -75,7 +75,14 @@ import type { ActionType } from "@/generated/prisma/enums";
 import { formatShortDate } from "@/utils/date";
 import { trimToNonEmptyString } from "@/utils/string";
 import { decodeHtmlEntities } from "@/utils/gmail/decode";
-import { getEmailSearchUrl, getEmailUrlForOptionalMessage } from "@/utils/url";
+import { BRAND_NAME } from "@/utils/branding";
+import { hasMailFolders } from "@/utils/email-folders";
+import {
+  isImapProvider,
+  isMicrosoftProvider,
+} from "@/utils/email/provider-types";
+import { getAddressSearchLink } from "@/utils/mailbox-links";
+import { getEmailUrlForOptionalMessage } from "@/utils/url";
 import {
   isManageInboxAction,
   type ManageInboxAction,
@@ -277,8 +284,8 @@ export function ManageInboxResult({
   isInProgress?: boolean;
 }) {
   const { t, i18n } = useLingui();
-  const { provider, userEmail } = useAccount();
-  const providerName = provider === "microsoft" ? "Outlook" : "Gmail";
+  const { emailAccountId, provider, userEmail } = useAccount();
+  const providerName = getMailAppName(provider);
   const outputAction = getOutputField<string>(output, "action");
   const action = parseManageInboxAction(input?.action || outputAction);
   const successCount = getOutputField<number>(output, "successCount");
@@ -419,7 +426,11 @@ export function ManageInboxResult({
                   {sender}
                 </span>
                 <a
-                  href={getEmailSearchUrl(sender, userEmail, provider)}
+                  href={getAddressSearchLink(sender, {
+                    emailAccountId,
+                    userEmail,
+                    provider,
+                  })}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="shrink-0 text-muted-foreground hover:text-foreground"
@@ -438,8 +449,8 @@ export function ManageInboxResult({
 
 export function ManageSenderCategoryResult({ output }: { output: unknown }) {
   const { t } = useLingui();
-  const { provider, userEmail } = useAccount();
-  const providerName = provider === "microsoft" ? "Outlook" : "Gmail";
+  const { emailAccountId, provider, userEmail } = useAccount();
+  const providerName = getMailAppName(provider);
   const category = getOutputField<{ id: string | null; name: string }>(
     output,
     "category",
@@ -497,7 +508,11 @@ export function ManageSenderCategoryResult({ output }: { output: unknown }) {
                 {sender}
               </span>
               <a
-                href={getEmailSearchUrl(sender, userEmail, provider)}
+                href={getAddressSearchLink(sender, {
+                  emailAccountId,
+                  userEmail,
+                  provider,
+                })}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="shrink-0 text-muted-foreground hover:text-foreground"
@@ -536,7 +551,7 @@ type EmailConfirmationResult = {
 export function ReadEmailResult({ output }: { output: unknown }) {
   const { t, i18n } = useLingui();
   const { provider, userEmail } = useAccount();
-  const providerName = provider === "microsoft" ? "Outlook" : "Gmail";
+  const providerName = getMailAppName(provider);
   const subject = getOutputField<string>(output, "subject");
   const from = getOutputField<string>(output, "from");
   const to = getOutputField<string>(output, "to");
@@ -740,7 +755,7 @@ function EmailActionResult({
   });
 
   const recipientInitial = recipient ? recipient.charAt(0).toUpperCase() : "?";
-  const providerName = provider === "microsoft" ? "Outlook" : "Gmail";
+  const providerName = getMailAppName(provider);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(editedBody || body || "").catch(() => {});
@@ -2569,7 +2584,7 @@ function getExternalMessageUrl({
   provider?: string;
 }) {
   if (externalUrl) return externalUrl;
-  if (provider === "microsoft") return null;
+  if (hasMailFolders(provider)) return null;
 
   return getEmailUrlForOptionalMessage({
     messageId,
@@ -2577,6 +2592,11 @@ function getExternalMessageUrl({
     emailAddress: userEmail,
     provider,
   });
+}
+
+function getMailAppName(provider: string) {
+  if (isImapProvider(provider)) return BRAND_NAME;
+  return isMicrosoftProvider(provider) ? "Outlook" : "Gmail";
 }
 
 export function htmlToText(html: string) {

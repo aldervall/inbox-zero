@@ -736,11 +736,7 @@ export class ImapProvider implements EmailProvider {
   async deleteFolder(folderId: string) {
     const folder = await this.folderOrThrow(folderId);
     if (folder.role) throw new SafeError("This folder cannot be deleted.");
-    // IMAP deletes a folder's mail with it, permanently.
-    const rows = await this.find({ folderId });
-    await this.moveToRole(rows, "TRASH");
-    await this.mailbox.connected((client) => client.mailboxDelete(folder.path));
-    await prisma.imapFolder.delete({ where: { id: folder.id } });
+    await this.mailbox.deleteFolder(folder);
   }
 
   async getSnoozeFolderIds() {
@@ -762,6 +758,7 @@ export class ImapProvider implements EmailProvider {
   }
 
   async getLabelById(labelId: string, options?: { throwOnError?: boolean }) {
+    if (!labelWhere(labelId).labelIds) return this.getSystemLabel(labelId);
     const label = await prisma.imapLabel.findFirst({
       where: { id: labelId, mailboxId: this.mailboxId },
     });
@@ -801,9 +798,7 @@ export class ImapProvider implements EmailProvider {
   }
 
   async deleteLabel(labelId: string) {
-    await this.setLabels(await this.find(labelWhere(labelId)), {
-      remove: [labelId],
-    });
+    await this.removeLabel({}, labelId);
     await prisma.imapLabel.deleteMany({
       where: { id: labelId, mailboxId: this.mailboxId },
     });
@@ -823,6 +818,8 @@ export class ImapProvider implements EmailProvider {
     labelId: string;
     labelName: string | null;
   }) {
+    // Roles and flags follow from where the mail is, not from labels.
+    if (!labelWhere(options.labelId).labelIds) return {};
     const existing = await this.getLabelById(options.labelId);
     if (!existing && !options.labelName) return {};
     const label =
@@ -841,7 +838,12 @@ export class ImapProvider implements EmailProvider {
     if (!labelIds.length) return;
     if (labelIds.includes("INBOX")) await this.archiveThread(threadId);
     if (labelIds.includes("UNREAD")) await this.markRead(threadId);
-    await this.setLabels(await this.threadRows(threadId), { remove: labelIds });
+    for (const labelId of labelIds) {
+      // The mailbox's own roles and flags are not stored as labels.
+      if (labelWhere(labelId).labelIds) {
+        await this.removeLabel({ threadId }, labelId);
+      }
+    }
   }
 
   // ---- Drafts and sending ------------------------------------------------
@@ -1066,11 +1068,9 @@ export class ImapProvider implements EmailProvider {
       subject: body.subject,
       messageHtml: body.messageHtml,
       attachments,
-      ...threadingFor(
-        headers["message-id"] || !threadSource
-          ? headers
-          : toParsedMessage(threadSource).headers,
-      ),
+      ...(headers["message-id"] || !threadSource
+        ? threadingFor(headers)
+        : threadingFrom(threadSource)),
     });
     // The composer saves as it goes. Its draft has now been sent.
     if (source?.folder?.role === "DRAFT") await this.mailbox.remove(source);
@@ -1414,6 +1414,15 @@ export class ImapProvider implements EmailProvider {
     return counts;
   }
 
+  private async getSystemLabel(id: string): Promise<EmailLabel> {
+    const threads = await prisma.imapMessage.findMany({
+      where: this.scoped(labelWhere(id)),
+      distinct: ["threadId"],
+      select: { threadId: true },
+    });
+    return { id, name: id, type: "system", threadsTotal: threads.length };
+  }
+
   private async labelIndex() {
     const labels = await prisma.imapLabel.findMany({
       where: { mailboxId: this.mailboxId },
@@ -1423,25 +1432,27 @@ export class ImapProvider implements EmailProvider {
     return (name: string) => ids.get(name.toLowerCase());
   }
 
-  private addLabel(rows: IndexedMessage[], labelId: string) {
-    return this.setLabels(rows, { add: labelId });
+  // Both change the stored list in place, so labels that rules apply at the
+  // same moment do not overwrite each other.
+  private async addLabel(rows: IndexedMessage[], labelId: string) {
+    await prisma.imapMessage.updateMany({
+      where: {
+        id: { in: rows.map((row) => row.id) },
+        NOT: { labelIds: { has: labelId } },
+      },
+      data: { labelIds: { push: labelId } },
+    });
   }
 
-  private async setLabels(
-    rows: IndexedMessage[],
-    change: { add?: string; remove?: string[] },
-  ) {
-    for (const row of rows) {
-      const labelIds = row.labelIds.filter(
-        (id) => !change.remove?.includes(id) && id !== change.add,
-      );
-      if (change.add) labelIds.push(change.add);
-      if (labelIds.length === row.labelIds.length && !change.remove) continue;
-      await prisma.imapMessage.update({
-        where: { id: row.id },
-        data: { labelIds },
-      });
-    }
+  private async removeLabel(where: Where, labelId: string) {
+    const rows = await this.find({ AND: [where, labelWhere(labelId)] });
+    if (!rows.length) return;
+    const ids = rows.map((row) => row.id);
+    await prisma.$executeRaw`
+      UPDATE "ImapMessage"
+      SET "labelIds" = array_remove("labelIds", ${labelId})
+      WHERE "id" = ANY(${ids})
+    `;
   }
 
   private async currentRevision() {
@@ -1538,6 +1549,16 @@ function searchScope(options: {
   if (options.folder)
     return inRole(options.folder === "spam" ? "SPAM" : "TRASH");
   return options.includeSpamTrash ? {} : notInRole("TRASH", "SPAM");
+}
+
+// A draft already names the message it answers. Anything else is answered.
+function threadingFrom(row: IndexedMessage) {
+  const { headers } = toParsedMessage(row);
+  if (row.folder?.role !== "DRAFT") return threadingFor(headers);
+  return {
+    inReplyTo: headers["in-reply-to"],
+    references: headers.references,
+  };
 }
 
 function onlyInRole(rows: IndexedMessage[], role: OutlookSystemFolder) {

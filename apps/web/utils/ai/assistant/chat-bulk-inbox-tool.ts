@@ -13,7 +13,7 @@ import type {
 } from "@/utils/bulk-inbox-action/validation";
 import { searchBulkInboxActionPage } from "@/utils/bulk-inbox-action/search";
 import { createEmailProvider } from "@/utils/email/provider";
-import { isGoogleProvider } from "@/utils/email/provider-types";
+import { isMicrosoftProvider } from "@/utils/email/provider-types";
 import type { Logger } from "@/utils/logger";
 import { posthogCaptureEvent } from "@/utils/posthog";
 import { aiFilterEmailsForBulkAction } from "@/utils/ai/bulk-inbox-action/filter-emails";
@@ -153,9 +153,9 @@ const outlookBulkInboxTool = (options: BulkInboxToolOptions) =>
   });
 
 export const bulkManageInboxTool = (options: BulkInboxToolOptions) =>
-  isGoogleProvider(options.provider)
-    ? gmailBulkInboxTool(options)
-    : outlookBulkInboxTool(options);
+  isMicrosoftProvider(options.provider)
+    ? outlookBulkInboxTool(options)
+    : gmailBulkInboxTool(options);
 
 export type BulkManageInboxTool = InferUITool<
   ReturnType<typeof gmailBulkInboxTool>
@@ -181,9 +181,9 @@ async function prepareBulkInboxAction({
 
   if (action === "label_threads" && !labelName) {
     return hideToolErrorFromUser({
-      error: isGoogleProvider(provider)
-        ? "labelName is required for label_threads."
-        : "applyCategoryName is required for categorize_threads.",
+      error: isMicrosoftProvider(provider)
+        ? "applyCategoryName is required for categorize_threads."
+        : "labelName is required for label_threads.",
     });
   }
 

@@ -65,6 +65,8 @@ import type {
 import { DriveConnectionCard, getProviderInfo } from "./DriveConnectionCard";
 import type { AttachmentPreviewItem } from "@/app/api/user/drive/preview/attachments/route";
 import { LoadingContent } from "@/components/LoadingContent";
+import { isImapProvider } from "@/utils/email/provider-types";
+import { getThreadLink } from "@/utils/mailbox-links";
 import { getEmailUrlForMessage } from "@/utils/url";
 import { AlertBasic } from "@/components/Alert";
 import { useProductAnalytics } from "@/hooks/useProductAnalytics";
@@ -629,12 +631,18 @@ function FilingRow({
 
   const otherFolders = savedFolders.filter((f) => f.folderPath !== folderPath);
 
-  const emailUrl = getEmailUrlForMessage(
-    attachment.messageId,
-    attachment.threadId,
-    userEmail,
-    provider,
-  );
+  const emailUrl = isImapProvider(provider)
+    ? getThreadLink(attachment.threadId, {
+        emailAccountId,
+        userEmail,
+        provider,
+      })
+    : getEmailUrlForMessage(
+        attachment.messageId,
+        attachment.threadId,
+        userEmail,
+        provider,
+      );
 
   return (
     <TableRow>

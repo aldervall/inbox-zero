@@ -23,6 +23,19 @@ vi.mock("@/utils/redis", () => ({
 const logger = createTestLogger();
 
 describe("email provider rate-limit state", () => {
+  it("never treats an IMAP error as provider throttling", () => {
+    const error = Object.assign(new Error("Too many requests"), {
+      code: 429,
+      statusCode: 429,
+    });
+    expect(
+      getProviderRateLimitRetryAfterSeconds({ error, provider: "microsoft" }),
+    ).toBeGreaterThan(0);
+    expect(
+      getProviderRateLimitRetryAfterSeconds({ error, provider: "imap" }),
+    ).toBeUndefined();
+  });
+
   beforeEach(() => {
     vi.clearAllMocks();
   });

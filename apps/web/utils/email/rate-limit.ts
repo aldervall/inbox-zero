@@ -309,6 +309,9 @@ export function getProviderRateLimitDelayMs({
     return getGoogleRateLimitDelayMs(error, attemptNumber);
   }
 
+  // IMAP has no throttling response to read a delay from.
+  if (provider === "imap") return null;
+
   return getMicrosoftRateLimitDelayMs(error, attemptNumber);
 }
 

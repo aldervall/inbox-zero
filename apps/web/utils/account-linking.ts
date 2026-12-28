@@ -1,9 +1,14 @@
 import type { GetAuthLinkUrlResponse } from "@/app/api/google/linking/auth-url/route";
 import type { GetOutlookAuthLinkUrlResponse } from "@/app/api/outlook/linking/auth-url/route";
-import { isGoogleProvider } from "@/utils/email/provider-types";
+import {
+  isImapProvider,
+  isMicrosoftProvider,
+} from "@/utils/email/provider-types";
+import { prefixPath } from "@/utils/path";
 
 /**
- * Initiates the OAuth account linking flow for Google or Microsoft.
+ * An IMAP mailbox has no OAuth page: its password is entered in the app.
+ * Otherwise initiates the OAuth account linking flow for Google or Microsoft.
  * Returns a URL to redirect the user to (OAuth provider, or /logout if
  * the session is stale).
  *
@@ -14,10 +19,17 @@ import { isGoogleProvider } from "@/utils/email/provider-types";
  * message is safe to show to the user.
  */
 export async function getAccountLinkingUrl(
-  provider: "google" | "microsoft",
+  provider: string,
   options?: { reconnectEmailAccountId?: string },
 ): Promise<string> {
-  const apiProvider = provider === "microsoft" ? "outlook" : "google";
+  if (isImapProvider(provider)) {
+    return options?.reconnectEmailAccountId
+      ? prefixPath(options.reconnectEmailAccountId, "/permissions/consent")
+      : "/accounts";
+  }
+
+  const isMicrosoft = isMicrosoftProvider(provider);
+  const apiProvider = isMicrosoft ? "outlook" : "google";
   const query = options?.reconnectEmailAccountId
     ? `?emailAccountId=${encodeURIComponent(options.reconnectEmailAccountId)}`
     : "";
@@ -43,7 +55,7 @@ export async function getAccountLinkingUrl(
     }
 
     throw new Error(
-      `Failed to initiate ${isGoogleProvider(provider) ? "Google" : "Microsoft"} account linking`,
+      `Failed to initiate ${isMicrosoft ? "Microsoft" : "Google"} account linking`,
     );
   }
 

@@ -1,8 +1,6 @@
 import type { EmailLabel, EmailLabels } from "@/providers/email-label-types";
-import {
-  isGoogleProvider,
-  isMicrosoftProvider,
-} from "@/utils/email/provider-types";
+import { hasMailFolders } from "@/utils/email-folders";
+import { isGoogleProvider } from "@/utils/email/provider-types";
 import { isDefined } from "@/utils/types";
 import { getRuleLabel } from "@/utils/rule/consts";
 import { SystemType } from "@/generated/prisma/enums";
@@ -103,7 +101,7 @@ function shouldShowArchivedLabel({
     return !labelIds.includes(GmailLabel.INBOX);
   }
 
-  if (isMicrosoftProvider(provider)) {
+  if (hasMailFolders(provider)) {
     return labelIds.includes(OutlookLabel.ARCHIVE);
   }
 

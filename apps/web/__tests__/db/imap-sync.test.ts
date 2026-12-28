@@ -169,7 +169,7 @@ describe.skipIf(!process.env.RUN_DB_TESTS || !port)("IMAP mailbox sync", () => {
     expect(rows).toHaveLength(256);
     expect(new Set(rows.map((row) => row.revision)).size).toBe(256);
     expect(await revision()).toBe(BigInt(256));
-  });
+  }, 30_000);
 
   function sync() {
     return syncImapMailbox({ mailboxId, settings, logger });

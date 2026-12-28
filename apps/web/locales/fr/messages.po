@@ -739,7 +739,7 @@ msgstr "{successCount, plural, one {# invitation envoyée avec succès !} other 
 msgid "{successful} of {total} completed; stopped to avoid more requests"
 msgstr "{successful} sur {total} terminés ; arrêté pour éviter d’autres requêtes"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "{summary} This usually means your Microsoft 365 organization allowed sign-in, but did not return all of the permissions needed to finish connecting the account."
 msgstr "{summary} Cela signifie généralement que ton organisation Microsoft 365 a autorisé la connexion, mais n’a pas renvoyé toutes les autorisations nécessaires pour finaliser la connexion du compte."
 
@@ -1104,15 +1104,15 @@ msgstr "une semaine"
 msgid "Account"
 msgstr "Compte"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Account added successfully!"
 msgstr "Compte ajouté avec succès !"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Account already exists"
 msgstr "Le compte existe déjà"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Account already linked"
 msgstr "Compte déjà associé"
 
@@ -1120,28 +1120,28 @@ msgstr "Compte déjà associé"
 msgid "Account deleted!"
 msgstr "Compte supprimé !"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Account linking failed"
 msgstr "Échec de l’association du compte"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Account merged successfully!"
 msgstr "Comptes fusionnés avec succès !"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Account not found"
 msgstr "Compte introuvable"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Account options"
 msgstr "Options du compte"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Account reconnected successfully!"
 msgstr "Compte reconnecté avec succès !"
 
 #: app/(app)/[emailAccountId]/mail/MailAccountTabs.tsx
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 #: components/AccountCommandList.tsx
 #: components/AccountSwitcher.tsx
 msgid "Accounts"
@@ -1283,6 +1283,10 @@ msgstr "Ajouter un serveur personnalisé"
 #: app/(app)/[emailAccountId]/assistant/RuleStep.tsx
 msgid "Add delay"
 msgstr "Ajouter un délai"
+
+#: app/(app)/accounts/AddAccount.tsx
+msgid "Add email and password"
+msgstr "Ajouter un e-mail et un mot de passe"
 
 #: app/(app)/[emailAccountId]/calendars/BookingLinkFields.tsx
 msgid "Add events to"
@@ -1442,7 +1446,7 @@ msgstr "Ajout à la base de connaissances..."
 msgid "Additional information used by the AI to categorize senders"
 msgstr "Informations supplémentaires utilisées par l’IA pour catégoriser les expéditeurs"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Additional permissions if you later connect other Microsoft features"
 msgstr "Autorisations supplémentaires si tu connectes plus tard d’autres fonctionnalités Microsoft"
 
@@ -1451,7 +1455,7 @@ msgstr "Autorisations supplémentaires si tu connectes plus tard d’autres fonc
 msgid "Admin"
 msgstr "Admin"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Admin approval required"
 msgstr "Approbation de l’administrateur requise"
 
@@ -1712,7 +1716,7 @@ msgstr "Une erreur s’est produite lors de l’enregistrement de tes paramètre
 
 #: app/(app)/[emailAccountId]/assistant/BulkRunRules.tsx
 #: app/(app)/[emailAccountId]/calendars/CalendarConnections.tsx
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "An error occurred. Please try again."
 msgstr "Une erreur s’est produite. Réessaie."
 
@@ -2036,12 +2040,12 @@ msgstr "Tu veux vraiment supprimer « {0} » ? Cette action est irréversible."
 
 #. placeholder {0}: emailAccount.email
 #. placeholder {1}: emailAccount.email
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Are you sure you want to delete \"{0}\"? This is your primary account. You will be logged out and need to log in again. Your oldest remaining account will become your new primary account. All data for \"{1}\" will be permanently deleted from {BRAND_NAME}."
 msgstr "Tu veux vraiment supprimer « {0} » ? C’est ton compte principal. Tu seras déconnecté et devras te reconnecter. Ton plus ancien compte restant deviendra ton nouveau compte principal. Toutes les données de « {1} » seront définitivement supprimées de {BRAND_NAME}."
 
 #. placeholder {0}: emailAccount.email
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Are you sure you want to delete \"{0}\"? This will delete all data for it on {BRAND_NAME}."
 msgstr "Tu veux vraiment supprimer « {0} » ? Toutes ses données sur {BRAND_NAME} seront supprimées."
 
@@ -2084,7 +2088,7 @@ msgstr "Tu veux vraiment supprimer ce serveur ? Sa connexion, ses identifiants e
 msgid "Ask me anything"
 msgstr "Demande-moi n’importe quoi"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Ask your Microsoft 365 admin to approve {BRAND_NAME} for the Microsoft Graph permissions below, then try again."
 msgstr "Demande à ton administrateur Microsoft 365 d’approuver {BRAND_NAME} pour les autorisations Microsoft Graph ci-dessous, puis réessaie."
 
@@ -2176,7 +2180,7 @@ msgstr "Fournisseurs d’authentification"
 msgid "Authentication"
 msgstr "Authentification"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Authentication failed"
 msgstr "Échec de l’authentification"
 
@@ -2528,7 +2532,7 @@ msgstr "Grouper ma boîte de réception"
 msgid "Bypass Premium"
 msgstr "Contourner Premium"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Calendar"
 msgstr "Calendar"
 
@@ -3590,6 +3594,10 @@ msgstr "Connecter un drive"
 msgid "Connect Google Drive"
 msgstr "Connecter Google Drive"
 
+#: components/MailboxPasswordForm.tsx
+msgid "Connect mailbox"
+msgstr "Connecter la boîte mail"
+
 #: app/(app)/[emailAccountId]/settings/McpSection.tsx
 msgid "Connect MCP"
 msgstr "Connecter MCP"
@@ -3900,6 +3908,10 @@ msgstr "Impossible de confirmer cette action sur l’e-mail."
 #: app/(app)/[emailAccountId]/compose/useComposeSend.ts
 msgid "Could not confirm this reply was queued. Check the thread delivery status before retrying."
 msgstr "Impossible de confirmer que cette réponse a été mise en file d’attente. Vérifie l’état d’envoi de la conversation avant de réessayer."
+
+#: components/MailboxPasswordForm.tsx
+msgid "Could not connect the mailbox"
+msgstr "Impossible de connecter la boîte mail"
 
 #. placeholder {0}: integration.displayName
 #: app/(app)/[emailAccountId]/integrations/IntegrationRow.tsx
@@ -4406,7 +4418,7 @@ msgstr "Définition"
 #: app/(app)/[emailAccountId]/mail/ThreadActionsMenu.tsx
 #: app/(app)/[emailAccountId]/meetings/MeetingDetail.tsx
 #: app/(app)/[emailAccountId]/settings/DeleteSection.tsx
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 #: app/(app)/organization/[organizationId]/rules/OrgRules.tsx
 #: components/assistant-chat/ChatHistoryItem.tsx
 #: components/assistant-chat/DeleteChatDialog.tsx
@@ -4454,7 +4466,7 @@ msgstr "Supprimer /{0} ? Cette action est irréversible."
 msgid "Delete account"
 msgstr "Supprimer le compte"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Delete Account"
 msgstr "Supprimer le compte"
 
@@ -4826,7 +4838,7 @@ msgstr "Ignorer la réponse en échec"
 msgid "Do nothing"
 msgstr "Ne rien faire"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Docs and OneDrive"
 msgstr "Docs et OneDrive"
 
@@ -5166,6 +5178,7 @@ msgstr "Modifier avec l’IA"
 #: app/(app)/[emailAccountId]/cold-email-blocker/ColdEmailRejected.tsx
 #: app/(app)/[emailAccountId]/integrations/RequestAccessDialog.tsx
 #: components/assistant-chat/inline-email-card.tsx
+#: components/MailboxPasswordForm.tsx
 #: components/messaging/DeliveryChannelsSetting.tsx
 msgid "Email"
 msgstr "E-mail"
@@ -5182,7 +5195,7 @@ msgstr "E-mail + app de chat"
 msgid "Email account"
 msgstr "Compte e-mail"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Email account deleted"
 msgstr "Compte e-mail supprimé"
 
@@ -5227,7 +5240,7 @@ msgstr "Adresses e-mail"
 msgid "Email Analytics"
 msgstr "Statistiques des e-mails"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Email and inbox connection"
 msgstr "Connexion de l’e-mail et de la boîte de réception"
 
@@ -5473,7 +5486,7 @@ msgstr "Environnement"
 #: app/(app)/[emailAccountId]/assistant/ResultDisplay.tsx
 #: app/(app)/[emailAccountId]/assistant/RuleForm.tsx
 #: app/(app)/[emailAccountId]/bulk-unsubscribe/common.tsx
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 #: components/ai-elements/tool.tsx
 msgid "Error"
 msgstr "Erreur"
@@ -5539,7 +5552,7 @@ msgstr "Erreur lors de la création de l’extrait"
 msgid "Error deleting account: {message}"
 msgstr "Erreur lors de la suppression du compte : {message}"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Error deleting email account"
 msgstr "Erreur lors de la suppression du compte e-mail"
 
@@ -5630,6 +5643,10 @@ msgstr "Erreur lors du chargement des données de parrainage"
 #: app/(app)/[emailAccountId]/assistant/settings/PersonalSignatureSetting.tsx
 msgid "Error loading signature from {providerName}"
 msgstr "Erreur lors du chargement de la signature depuis {providerName}"
+
+#: app/(app)/[emailAccountId]/assistant/settings/PersonalSignatureSetting.tsx
+msgid "Error loading signature from sent emails"
+msgstr "Erreur lors du chargement de la signature depuis les e-mails envoyés"
 
 #: app/(app)/[emailAccountId]/cold-email-blocker/ColdEmailList.tsx
 msgid "Error marking not cold email!"
@@ -6029,7 +6046,7 @@ msgstr "Impossible de générer le code"
 msgid "Failed to keep {count, plural, one {# sender} other {# senders}}"
 msgstr "{count, plural, one {Impossible de conserver # expéditeur} other {Impossible de conserver # expéditeurs}}"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Failed to link account. Please try again."
 msgstr "Impossible d’associer le compte. Réessaie."
 
@@ -6090,7 +6107,7 @@ msgstr "Impossible de traiter les e-mails"
 msgid "Failed to process emails. Please try again."
 msgstr "Impossible de traiter les e-mails. Réessaie."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Failed to receive authentication code. Please try again."
 msgstr "Impossible de recevoir le code d’authentification. Réessaie."
 
@@ -7544,7 +7561,7 @@ msgstr "Requête d’agenda invalide"
 msgid "Invalid delay value"
 msgstr "Valeur de délai invalide"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Invalid request"
 msgstr "Requête invalide"
 
@@ -7552,7 +7569,7 @@ msgstr "Requête invalide"
 msgid "Invalid response"
 msgstr "Réponse non valide"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Invalid response from provider"
 msgstr "Réponse non valide du fournisseur"
 
@@ -8330,6 +8347,10 @@ msgstr "Tokens de LLM utilisés"
 msgid "Load from {providerName}"
 msgstr "Charger depuis {providerName}"
 
+#: app/(app)/[emailAccountId]/assistant/settings/PersonalSignatureSetting.tsx
+msgid "Load from sent emails"
+msgstr "Charger depuis les e-mails envoyés"
+
 #: app/(app)/[emailAccountId]/mail/ThreadList.tsx
 #: app/(app)/[emailAccountId]/stats/LoadStatsButton.tsx
 msgid "Load more"
@@ -8435,7 +8456,7 @@ msgstr "Chargement..."
 msgid "Loading…"
 msgstr "Chargement…"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Local mailbox still on this device"
 msgstr "La boîte aux lettres locale est toujours sur cet appareil"
 
@@ -8823,15 +8844,15 @@ msgstr "Message copié dans le presse-papiers"
 msgid "Messages can be up to {maxLength} characters."
 msgstr "Les messages peuvent contenir jusqu’à {maxLength} caractères."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Microsoft app setup needs attention"
 msgstr "La configuration de l'app Microsoft nécessite ton attention"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Microsoft connected the account, but did not grant all required permissions to {BRAND_NAME}."
 msgstr "Microsoft a connecté le compte, mais n'a pas accordé toutes les autorisations requises à {BRAND_NAME}."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Microsoft connected the account, but did not grant all required permissions. Reconnect and approve every requested permission. If your organization restricts consent, ask your admin to approve {BRAND_NAME} first."
 msgstr "Microsoft a connecté le compte, mais n'a pas accordé toutes les autorisations requises. Reconnecte-le et approuve chaque autorisation demandée. Si ton organisation restreint le consentement, demande d'abord à ton administrateur d'approuver {BRAND_NAME}."
 
@@ -8839,15 +8860,15 @@ msgstr "Microsoft a connecté le compte, mais n'a pas accordé toutes les autori
 msgid "Microsoft denied the request. Please try again or ask your admin to approve access."
 msgstr "Microsoft a refusé la demande. Réessaie ou demande à ton administrateur d'approuver l'accès."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Microsoft permissions were not granted"
 msgstr "Les autorisations Microsoft n'ont pas été accordées"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Microsoft rejected the requested permissions for this app."
 msgstr "Microsoft a rejeté les autorisations demandées pour cette app."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Microsoft rejected the requested permissions for this app. Ask your admin to verify the delegated Microsoft Graph permissions and redirect URLs, then try again."
 msgstr "Microsoft a rejeté les autorisations demandées pour cette app. Demande à ton administrateur de vérifier les autorisations déléguées Microsoft Graph et les URL de redirection, puis réessaie."
 
@@ -8859,7 +8880,7 @@ msgstr "Microsoft a signalé l'erreur AADSTS65004, ce qui signifie que l'écran 
 msgid "Microsoft returned an OAuth error. Please try again or contact support."
 msgstr "Microsoft a renvoyé une erreur OAuth. Réessaie ou contacte le support."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Microsoft sign-in was canceled before {BRAND_NAME} received the required permissions. Please try again and complete the consent screen."
 msgstr "La connexion Microsoft a été annulée avant que {BRAND_NAME} reçoive les autorisations requises. Réessaie et termine l'écran de consentement."
 
@@ -8937,7 +8958,7 @@ msgstr "Plus d'actions"
 msgid "More message actions"
 msgstr "Plus d'actions sur le message"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "More Microsoft permissions are required"
 msgstr "D'autres autorisations Microsoft sont requises"
 
@@ -10003,7 +10024,7 @@ msgstr "Ouvrir la messagerie"
 msgid "Open message"
 msgstr "Ouvrir le message"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Open Microsoft admin approval"
 msgstr "Ouvrir l'approbation administrateur Microsoft"
 
@@ -10053,7 +10074,7 @@ msgstr "Ouvert {firstOpened}"
 msgid "Opening the email on screen"
 msgstr "Ouverture de l'e-mail à l'écran"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Operation completed successfully."
 msgstr "Opération réussie."
 
@@ -10151,6 +10172,10 @@ msgstr "Page {page} sur {0}"
 #: components/ai-elements/tool.tsx
 msgid "Parameters"
 msgstr "Paramètres"
+
+#: components/MailboxPasswordForm.tsx
+msgid "Password"
+msgstr "Mot de passe"
 
 #: app/(app)/[emailAccountId]/assistant/TestCustomEmailForm.tsx
 msgid "Paste in email content or write your own. e.g. Receipt from Stripe for $49"
@@ -10849,6 +10874,10 @@ msgstr "Reconnecte ton compte pour envoyer cette réponse"
 #: app/(app)/[emailAccountId]/meetings/page.tsx
 msgid "Reconnect your calendar"
 msgstr "Reconnecte ton agenda"
+
+#: components/PermissionsConsent.tsx
+msgid "Reconnect your mailbox"
+msgstr "Reconnecte ta boîte mail"
 
 #: app/(app)/[emailAccountId]/integrations/IntegrationRow.tsx
 msgid "Reconnecting..."
@@ -12192,6 +12221,10 @@ msgid "Set your email signature to include in all drafted messages. For Outlook,
 msgstr "Définis ta signature e-mail à inclure dans tous les messages rédigés. Pour Outlook, nous pouvons l'extraire de tes e-mails envoyés récemment ou tu peux la saisir manuellement."
 
 #: app/(app)/[emailAccountId]/assistant/settings/PersonalSignatureSetting.tsx
+msgid "Set your email signature to include in all drafted messages. We can extract it from recent sent emails or you can enter it manually."
+msgstr "Définis ta signature e-mail à inclure dans tous les messages rédigés. Nous pouvons l'extraire de tes e-mails envoyés récemment ou tu peux la saisir manuellement."
+
+#: app/(app)/[emailAccountId]/assistant/settings/PersonalSignatureSetting.tsx
 msgid "Set your email signature to include in all drafted messages. You can load signatures from Gmail or enter manually."
 msgstr "Définis ta signature e-mail à inclure dans tous les messages rédigés. Tu peux charger tes signatures depuis Gmail ou les saisir manuellement."
 
@@ -12240,7 +12273,7 @@ msgstr "Paramètres mis à jour !"
 msgid "Settings updated! Please check it works on the Assistant page."
 msgstr "Paramètres mis à jour ! Vérifie que tout fonctionne sur la page de l'assistant."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Setup"
 msgstr "Configuration"
 
@@ -12794,7 +12827,7 @@ msgstr "Abonnement expiré"
 msgid "Subscription Issue"
 msgstr "Problème d'abonnement"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Success"
 msgstr "Succès"
 
@@ -13002,11 +13035,11 @@ msgstr "Correspondant à :"
 msgid "That's {emailCount, plural, one {# email} other {# emails}} you won't get again."
 msgstr "Ça fait {emailCount, plural, one {# e-mail} other {# e-mails}} que tu ne recevras plus."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "The account was deleted. Sign out to finish removing its mail from this device."
 msgstr "Le compte a été supprimé. Déconnecte-toi pour finir de supprimer ses e-mails de cet appareil."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "The authentication request was invalid. Please try again."
 msgstr "La demande d'authentification n'était pas valide. Réessaie."
 
@@ -13026,7 +13059,7 @@ msgstr "Le brouillon de réponse n'a pas pu être envoyé au canal de messagerie
 msgid "The drafts will appear in your inbox, written in your tone.<0/>Our AI learns from your previous conversations to draft the best reply."
 msgstr "Les brouillons apparaîtront dans ta boîte de réception, rédigés avec ton ton.<0/>Notre IA apprend de tes conversations précédentes pour rédiger la meilleure réponse."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "The email account has been deleted successfully."
 msgstr "Le compte e-mail a bien été supprimé."
 
@@ -13057,6 +13090,10 @@ msgstr "L'intégration n'est pas connectée. Connecte-la sur la page Intégratio
 #: app/(app)/[emailAccountId]/compose/useComposeDraft.ts
 msgid "The local draft will be discarded. A mailbox draft may still exist; check Drafts in Gmail or Outlook."
 msgstr "Le brouillon local sera supprimé. Un brouillon peut encore exister dans ta messagerie ; vérifie les brouillons dans Gmail ou Outlook."
+
+#: components/PermissionsConsent.tsx
+msgid "The mail server no longer accepts the saved password. Enter your current password to continue."
+msgstr "Le serveur de messagerie n'accepte plus le mot de passe enregistré. Saisis ton mot de passe actuel pour continuer."
 
 #: app/(app)/[emailAccountId]/meetings/page.tsx
 msgid "The meeting notetaker is turned off on this server. Set NEXT_PUBLIC_MEETING_RECORDER_ENABLED=true and see the self-hosting docs to configure it."
@@ -13234,15 +13271,15 @@ msgstr "Ces règles ont été générées par l'IA, n'hésite pas à les adapter
 msgid "Thinking..."
 msgstr "Réflexion..."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "This account doesn't exist in {BRAND_NAME} yet. Please select 'No, it's a new account' instead."
 msgstr "Ce compte n'existe pas encore dans {BRAND_NAME}. Sélectionne plutôt « Non, c'est un nouveau compte »."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "This account is already linked to another {BRAND_NAME} profile. Sign in to that profile, use a different email account, or contact support if you need help."
 msgstr "Ce compte est déjà associé à un autre profil {BRAND_NAME}. Connecte-toi à ce profil, utilise un autre compte e-mail ou contacte le support si tu as besoin d'aide."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "This account is already linked to your profile."
 msgstr "Ce compte est déjà associé à ton profil."
 
@@ -14221,6 +14258,10 @@ msgstr "Utiliser le prompt"
 msgid "Use public channel"
 msgstr "Utiliser le canal public"
 
+#: app/(app)/accounts/AddAccount.tsx
+msgid "Use the password of your mailbox on the mail server."
+msgstr "Utilise le mot de passe de ta boîte mail sur le serveur de messagerie."
+
 #: app/(app)/[emailAccountId]/drive/ConnectDrive.tsx
 msgid "Use your existing folders"
 msgstr "Utilise tes dossiers existants"
@@ -14477,11 +14518,11 @@ msgstr "Nous n'avons pas pu enregistrer cette réponse, mais tu peux continuer."
 msgid "We couldn't send your message. Please try again."
 msgstr "Nous n'avons pas pu envoyer ton message. Réessaie."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "We couldn't validate the account authorization response. Please try linking the account again."
 msgstr "Nous n'avons pas pu valider la réponse d'autorisation du compte. Essaie à nouveau d'associer le compte."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "We couldn't validate the account authorization response. Please try linking the account again. If the problem continues, contact support."
 msgstr "Nous n'avons pas pu valider la réponse d'autorisation du compte. Essaie à nouveau d'associer le compte. Si le problème persiste, contacte le support."
 
@@ -14851,7 +14892,7 @@ msgstr "Style d'écriture enregistré !"
 msgid "Wrong"
 msgstr "Incorrect"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Wrong account signed in"
 msgstr "Mauvais compte connecté"
 
@@ -14969,7 +15010,7 @@ msgstr "Tu dois te connecter et accorder toutes les autorisations pour que {BRAN
 msgid "You need to set an AI API key to use this feature."
 msgstr "Tu dois définir une clé API d'IA pour utiliser cette fonctionnalité."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "You signed in with a different account than the one you were reconnecting. Sign out of that provider, or pick the original account, and try again."
 msgstr "Tu t'es connecté avec un autre compte que celui que tu reconnectais. Déconnecte-toi de ce fournisseur, ou choisis le compte d'origine, puis réessaie."
 
@@ -15030,11 +15071,11 @@ msgstr "Ton accès provient d'un forfait configuré par quelqu'un d'autre. Pour 
 msgid "Your access to this conversation has ended."
 msgstr "Ton accès à cette conversation a pris fin."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Your account permissions were refreshed."
 msgstr "Les autorisations de ton compte ont été actualisées."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Your accounts have been merged."
 msgstr "Tes comptes ont été fusionnés."
 
@@ -15092,11 +15133,11 @@ msgstr "Ta licence est activée"
 msgid "Your meeting notetaker is still enabled. Connect a calendar so it can find upcoming meetings."
 msgstr "Ta prise de notes de réunion est toujours activée. Connecte un calendrier pour qu'elle puisse trouver tes réunions à venir."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Your Microsoft 365 organization requires admin approval before {BRAND_NAME} can access this account."
 msgstr "Ton organisation Microsoft 365 exige l'approbation d'un administrateur avant que {BRAND_NAME} puisse accéder à ce compte."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Your Microsoft 365 organization requires admin approval before {BRAND_NAME} can access this account. Ask your Microsoft 365 admin to approve {BRAND_NAME}, then try again."
 msgstr "Ton organisation Microsoft 365 exige l'approbation d'un administrateur avant que {BRAND_NAME} puisse accéder à ce compte. Demande à ton administrateur Microsoft 365 d'approuver {BRAND_NAME}, puis réessaie."
 
@@ -15108,7 +15149,7 @@ msgstr "Ton tenant Microsoft 365 exige l'approbation d'un administrateur. Demand
 msgid "Your Microsoft account is connected, but {BRAND_NAME} is missing one or more required Microsoft 365 permissions."
 msgstr "Ton compte Microsoft est connecté, mais il manque à {BRAND_NAME} une ou plusieurs autorisations Microsoft 365 requises."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Your new account has been linked."
 msgstr "Ton nouveau compte a été associé."
 

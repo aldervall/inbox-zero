@@ -1,4 +1,5 @@
 import { extractDomainFromEmail } from "@/utils/email";
+import { isImapProvider } from "@/utils/email/provider-types";
 
 export function createSearchParams(params: Record<string, unknown>) {
   const searchParams = new URLSearchParams();
@@ -178,6 +179,7 @@ export function getEmailDraftUrl(
   emailAddress?: string | null,
   provider?: string,
 ): string | null {
+  if (isImapProvider(provider)) return null;
   const config = getProviderConfig(provider);
   return config.buildDraftUrl(draft, emailAddress);
 }
@@ -212,6 +214,8 @@ export function getEmailUrlForOptionalMessage({
   provider?: string;
   externalUrl?: string | null;
 }) {
+  // There is no known webmail to open an IMAP message in.
+  if (isImapProvider(provider)) return null;
   if (provider === "microsoft") return toOutlookReadingPaneUrl(externalUrl);
 
   const config = getProviderConfig(provider);

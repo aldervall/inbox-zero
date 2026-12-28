@@ -46,7 +46,13 @@ type ImportedMessage = Omit<
   "id" | "threadId" | "mailboxId"
 > & { uid: number; folderId: string; references: string[] };
 
-const running = new Map<string, Promise<void>>();
+declare global {
+  var imapSyncs: Map<string, Promise<void>> | undefined;
+}
+
+// Shared by every copy of this module in the process, like the connections.
+globalThis.imapSyncs ??= new Map();
+const running = globalThis.imapSyncs;
 
 /** Brings the local index up to date. Concurrent calls share one run. */
 export function syncImapMailbox(input: {
@@ -117,12 +123,8 @@ async function runSync({
   if (imported) logger.info("Synced IMAP mailbox", { imported });
 }
 
-async function scanFolders(
-  client: ImapFlow,
-  mailboxId: string,
-): Promise<FolderScan[]> {
-  await leaveSelectedFolder(client);
-  const listed = (
+async function listFolders(client: ImapFlow): Promise<ListResponse[]> {
+  return (
     await client.list({
       statusQuery: {
         messages: true,
@@ -132,6 +134,14 @@ async function scanFolders(
       },
     })
   ).filter((folder) => !folder.flags.has("\\Noselect") && folder.status);
+}
+
+async function scanFolders(
+  client: ImapFlow,
+  mailboxId: string,
+): Promise<FolderScan[]> {
+  await leaveSelectedFolder(client);
+  const listed = await listFolders(client);
   const roles = resolveFolderRoles(listed);
   const known = new Map(
     (await prisma.imapFolder.findMany({ where: { mailboxId } })).map(
@@ -260,6 +270,31 @@ async function reconcileFolder(
     await updateInChunks(ids, flags);
   }
   return [...server.keys()];
+}
+
+/**
+ * Makes sure the mailbox and its folders are known, so that mail can be saved
+ * before the first sync has finished.
+ */
+export async function indexFolders(client: ImapFlow, mailboxId: string) {
+  const listed = await listFolders(client);
+  const roles = resolveFolderRoles(listed);
+  await prisma.imapMailbox.upsert({
+    where: { emailAccountId: mailboxId },
+    create: { emailAccountId: mailboxId },
+    update: {},
+  });
+  await prisma.imapFolder.createMany({
+    data: listed.map((folder) => ({
+      mailboxId,
+      path: folder.path,
+      name: folder.name,
+      delimiter: folder.delimiter,
+      role: roles.get(folder.path),
+      uidValidity: folder.status?.uidValidity ?? BigInt(0),
+    })),
+    skipDuplicates: true,
+  });
 }
 
 /** Indexes messages this app just added to a folder. */

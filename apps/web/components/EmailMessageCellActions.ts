@@ -1,5 +1,5 @@
 import { getEmailUrlForMessage } from "@/utils/url";
-import { isMicrosoftProvider } from "@/utils/email/provider-types";
+import { hasMailFolders } from "@/utils/email-folders";
 
 type GetEmailMessageCellActionsOptions = {
   externalUrl?: string;
@@ -22,7 +22,7 @@ export function getEmailMessageCellActions({
 
   const openUrl =
     externalUrl ||
-    (isMicrosoftProvider(provider)
+    (hasMailFolders(provider)
       ? undefined
       : getEmailUrlForMessage(messageId, threadId, userEmail, provider));
 

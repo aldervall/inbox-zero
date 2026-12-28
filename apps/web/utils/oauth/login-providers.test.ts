@@ -1,4 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const { mockEnv } = vi.hoisted(() => ({
+  mockEnv: {} as Record<string, string | boolean | undefined>,
+}));
+vi.mock("@/env", () => ({ env: mockEnv }));
+
 import { getEnabledLoginProviders } from "./login-providers";
 
 const allConfigured = {
@@ -8,6 +14,33 @@ const allConfigured = {
 } as const;
 
 describe("getEnabledLoginProviders", () => {
+  beforeEach(() => {
+    Object.assign(mockEnv, {
+      IMAP_HOST: "imap.example.com",
+      SMTP_HOST: "smtp.example.com",
+      IMAP_LOGIN_ENABLED: true,
+      OIDC_ISSUER_URL: "https://auth.example.com",
+      OIDC_CLIENT_ID: "client",
+      OIDC_CLIENT_SECRET: "secret",
+    });
+  });
+
+  it("offers mailbox passwords unless they are turned off", () => {
+    expect(getEnabledLoginProviders().has("imap")).toBe(true);
+    mockEnv.IMAP_LOGIN_ENABLED = false;
+    expect(getEnabledLoginProviders().has("imap")).toBe(false);
+  });
+
+  it.each([
+    "OIDC_ISSUER_URL",
+    "OIDC_CLIENT_ID",
+    "OIDC_CLIENT_SECRET",
+  ])("offers OIDC only when %s is set", (name) => {
+    expect(getEnabledLoginProviders().has("oidc")).toBe(true);
+    mockEnv[name] = undefined;
+    expect(getEnabledLoginProviders().has("oidc")).toBe(false);
+  });
+
   it("includes configured OAuth providers", () => {
     const result = getEnabledLoginProviders(allConfigured);
     expect(result.has("google")).toBe(true);

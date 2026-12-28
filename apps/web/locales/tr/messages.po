@@ -739,7 +739,7 @@ msgstr "{successCount, plural, one {# davet başarıyla gönderildi!} other {# d
 msgid "{successful} of {total} completed; stopped to avoid more requests"
 msgstr "{total} öğeden {successful} tanesi tamamlandı; daha fazla istek yapmamak için durduruldu"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "{summary} This usually means your Microsoft 365 organization allowed sign-in, but did not return all of the permissions needed to finish connecting the account."
 msgstr "{summary} Bu genellikle Microsoft 365 kuruluşunuzun oturum açmaya izin verdiği, ancak hesabın bağlanmasını tamamlamak için gereken tüm izinleri döndürmediği anlamına gelir."
 
@@ -1104,15 +1104,15 @@ msgstr "bir hafta"
 msgid "Account"
 msgstr "Hesap"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Account added successfully!"
 msgstr "Hesap başarıyla eklendi!"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Account already exists"
 msgstr "Hesap zaten mevcut"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Account already linked"
 msgstr "Hesap zaten bağlı"
 
@@ -1120,28 +1120,28 @@ msgstr "Hesap zaten bağlı"
 msgid "Account deleted!"
 msgstr "Hesap silindi!"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Account linking failed"
 msgstr "Hesap bağlama başarısız oldu"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Account merged successfully!"
 msgstr "Hesap başarıyla birleştirildi!"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Account not found"
 msgstr "Hesap bulunamadı"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Account options"
 msgstr "Hesap seçenekleri"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Account reconnected successfully!"
 msgstr "Hesap başarıyla yeniden bağlandı!"
 
 #: app/(app)/[emailAccountId]/mail/MailAccountTabs.tsx
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 #: components/AccountCommandList.tsx
 #: components/AccountSwitcher.tsx
 msgid "Accounts"
@@ -1283,6 +1283,10 @@ msgstr "Özel sunucu ekle"
 #: app/(app)/[emailAccountId]/assistant/RuleStep.tsx
 msgid "Add delay"
 msgstr "Gecikme ekle"
+
+#: app/(app)/accounts/AddAccount.tsx
+msgid "Add email and password"
+msgstr "E-posta ve şifre ekle"
 
 #: app/(app)/[emailAccountId]/calendars/BookingLinkFields.tsx
 msgid "Add events to"
@@ -1442,7 +1446,7 @@ msgstr "Bilgi tabanına ekleniyor..."
 msgid "Additional information used by the AI to categorize senders"
 msgstr "Yapay zekanın göndericileri kategorilere ayırmak için kullandığı ek bilgiler"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Additional permissions if you later connect other Microsoft features"
 msgstr "Daha sonra başka Microsoft özelliklerini bağlarsanız gereken ek izinler"
 
@@ -1451,7 +1455,7 @@ msgstr "Daha sonra başka Microsoft özelliklerini bağlarsanız gereken ek izin
 msgid "Admin"
 msgstr "Yönetici"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Admin approval required"
 msgstr "Yönetici onayı gerekli"
 
@@ -1712,7 +1716,7 @@ msgstr "Ayarlarınız kaydedilirken bir hata oluştu"
 
 #: app/(app)/[emailAccountId]/assistant/BulkRunRules.tsx
 #: app/(app)/[emailAccountId]/calendars/CalendarConnections.tsx
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "An error occurred. Please try again."
 msgstr "Bir hata oluştu. Lütfen tekrar deneyin."
 
@@ -2036,12 +2040,12 @@ msgstr "“{0}” öğesini silmek istediğinizden emin misiniz? Bu işlem geri 
 
 #. placeholder {0}: emailAccount.email
 #. placeholder {1}: emailAccount.email
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Are you sure you want to delete \"{0}\"? This is your primary account. You will be logged out and need to log in again. Your oldest remaining account will become your new primary account. All data for \"{1}\" will be permanently deleted from {BRAND_NAME}."
 msgstr "“{0}” öğesini silmek istediğinizden emin misiniz? Bu sizin birincil hesabınız. Oturumunuz kapatılacak ve yeniden giriş yapmanız gerekecek. Kalan en eski hesabınız yeni birincil hesabınız olacak. “{1}” hesabının tüm verileri {BRAND_NAME} üzerinden kalıcı olarak silinecek."
 
 #. placeholder {0}: emailAccount.email
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Are you sure you want to delete \"{0}\"? This will delete all data for it on {BRAND_NAME}."
 msgstr "“{0}” öğesini silmek istediğinizden emin misiniz? Bu, {BRAND_NAME} üzerindeki tüm verilerini siler."
 
@@ -2084,7 +2088,7 @@ msgstr "Bu sunucuyu kaldırmak istediğinizden emin misiniz? Bağlantısı, kiml
 msgid "Ask me anything"
 msgstr "Bana her şeyi sorun"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Ask your Microsoft 365 admin to approve {BRAND_NAME} for the Microsoft Graph permissions below, then try again."
 msgstr "Microsoft 365 yöneticinizden {BRAND_NAME} uygulamasını aşağıdaki Microsoft Graph izinleri için onaylamasını isteyin, ardından yeniden deneyin."
 
@@ -2176,7 +2180,7 @@ msgstr "Kimlik doğrulama sağlayıcıları"
 msgid "Authentication"
 msgstr "Kimlik doğrulama"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Authentication failed"
 msgstr "Kimlik doğrulama başarısız oldu"
 
@@ -2528,7 +2532,7 @@ msgstr "Gelen kutumu grupla"
 msgid "Bypass Premium"
 msgstr "Premium'u atla"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Calendar"
 msgstr "Calendar"
 
@@ -3590,6 +3594,10 @@ msgstr "Sürücü bağla"
 msgid "Connect Google Drive"
 msgstr "Google Drive bağla"
 
+#: components/MailboxPasswordForm.tsx
+msgid "Connect mailbox"
+msgstr "Posta kutusunu bağla"
+
 #: app/(app)/[emailAccountId]/settings/McpSection.tsx
 msgid "Connect MCP"
 msgstr "MCP bağla"
@@ -3900,6 +3908,10 @@ msgstr "Bu e-posta eylemi doğrulanamadı."
 #: app/(app)/[emailAccountId]/compose/useComposeSend.ts
 msgid "Could not confirm this reply was queued. Check the thread delivery status before retrying."
 msgstr "Bu yanıtın sıraya alındığı doğrulanamadı. Yeniden denemeden önce konuşmanın teslimat durumunu kontrol edin."
+
+#: components/MailboxPasswordForm.tsx
+msgid "Could not connect the mailbox"
+msgstr "Posta kutusu bağlanamadı"
 
 #. placeholder {0}: integration.displayName
 #: app/(app)/[emailAccountId]/integrations/IntegrationRow.tsx
@@ -4406,7 +4418,7 @@ msgstr "Tanım"
 #: app/(app)/[emailAccountId]/mail/ThreadActionsMenu.tsx
 #: app/(app)/[emailAccountId]/meetings/MeetingDetail.tsx
 #: app/(app)/[emailAccountId]/settings/DeleteSection.tsx
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 #: app/(app)/organization/[organizationId]/rules/OrgRules.tsx
 #: components/assistant-chat/ChatHistoryItem.tsx
 #: components/assistant-chat/DeleteChatDialog.tsx
@@ -4454,7 +4466,7 @@ msgstr "/{0} silinsin mi? Bu işlem geri alınamaz."
 msgid "Delete account"
 msgstr "Hesabı sil"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Delete Account"
 msgstr "Hesabı sil"
 
@@ -4826,7 +4838,7 @@ msgstr "Başarısız yanıtı kapat"
 msgid "Do nothing"
 msgstr "Hiçbir şey yapma"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Docs and OneDrive"
 msgstr "Docs ve OneDrive"
 
@@ -5166,6 +5178,7 @@ msgstr "YZ ile düzenle"
 #: app/(app)/[emailAccountId]/cold-email-blocker/ColdEmailRejected.tsx
 #: app/(app)/[emailAccountId]/integrations/RequestAccessDialog.tsx
 #: components/assistant-chat/inline-email-card.tsx
+#: components/MailboxPasswordForm.tsx
 #: components/messaging/DeliveryChannelsSetting.tsx
 msgid "Email"
 msgstr "E-posta"
@@ -5182,7 +5195,7 @@ msgstr "E-posta + sohbet uygulaması"
 msgid "Email account"
 msgstr "E-posta hesabı"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Email account deleted"
 msgstr "E-posta hesabı silindi"
 
@@ -5227,7 +5240,7 @@ msgstr "E-posta adresleri"
 msgid "Email Analytics"
 msgstr "E-posta analizleri"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Email and inbox connection"
 msgstr "E-posta ve gelen kutusu bağlantısı"
 
@@ -5473,7 +5486,7 @@ msgstr "Ortam"
 #: app/(app)/[emailAccountId]/assistant/ResultDisplay.tsx
 #: app/(app)/[emailAccountId]/assistant/RuleForm.tsx
 #: app/(app)/[emailAccountId]/bulk-unsubscribe/common.tsx
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 #: components/ai-elements/tool.tsx
 msgid "Error"
 msgstr "Hata"
@@ -5539,7 +5552,7 @@ msgstr "Parça oluşturulurken hata oluştu"
 msgid "Error deleting account: {message}"
 msgstr "Hesap silinirken hata oluştu: {message}"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Error deleting email account"
 msgstr "E-posta hesabı silinirken hata oluştu"
 
@@ -5630,6 +5643,10 @@ msgstr "Tavsiye verileri yüklenirken hata oluştu"
 #: app/(app)/[emailAccountId]/assistant/settings/PersonalSignatureSetting.tsx
 msgid "Error loading signature from {providerName}"
 msgstr "{providerName} üzerinden imza yüklenirken hata oluştu"
+
+#: app/(app)/[emailAccountId]/assistant/settings/PersonalSignatureSetting.tsx
+msgid "Error loading signature from sent emails"
+msgstr "Gönderilen e-postalardan imza yüklenirken hata oluştu"
 
 #: app/(app)/[emailAccountId]/cold-email-blocker/ColdEmailList.tsx
 msgid "Error marking not cold email!"
@@ -6029,7 +6046,7 @@ msgstr "Kod oluşturulamadı"
 msgid "Failed to keep {count, plural, one {# sender} other {# senders}}"
 msgstr "{count, plural, one {# gönderen korunamadı} other {# gönderen korunamadı}}"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Failed to link account. Please try again."
 msgstr "Hesap bağlanamadı. Lütfen tekrar deneyin."
 
@@ -6090,7 +6107,7 @@ msgstr "E-postalar işlenemedi"
 msgid "Failed to process emails. Please try again."
 msgstr "E-postalar işlenemedi. Lütfen tekrar deneyin."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Failed to receive authentication code. Please try again."
 msgstr "Kimlik doğrulama kodu alınamadı. Lütfen tekrar deneyin."
 
@@ -7544,7 +7561,7 @@ msgstr "Geçersiz takvim isteği"
 msgid "Invalid delay value"
 msgstr "Geçersiz gecikme değeri"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Invalid request"
 msgstr "Geçersiz istek"
 
@@ -7552,7 +7569,7 @@ msgstr "Geçersiz istek"
 msgid "Invalid response"
 msgstr "Geçersiz yanıt"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Invalid response from provider"
 msgstr "Sağlayıcıdan geçersiz yanıt"
 
@@ -8330,6 +8347,10 @@ msgstr "Kullanılan LLM token sayısı"
 msgid "Load from {providerName}"
 msgstr "Şuradan yükle: {providerName}"
 
+#: app/(app)/[emailAccountId]/assistant/settings/PersonalSignatureSetting.tsx
+msgid "Load from sent emails"
+msgstr "Gönderilen e-postalardan yükle"
+
 #: app/(app)/[emailAccountId]/mail/ThreadList.tsx
 #: app/(app)/[emailAccountId]/stats/LoadStatsButton.tsx
 msgid "Load more"
@@ -8435,7 +8456,7 @@ msgstr "Yükleniyor..."
 msgid "Loading…"
 msgstr "Yükleniyor…"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Local mailbox still on this device"
 msgstr "Yerel posta kutusu hâlâ bu cihazda"
 
@@ -8823,15 +8844,15 @@ msgstr "Mesaj panoya kopyalandı"
 msgid "Messages can be up to {maxLength} characters."
 msgstr "Mesajlar en fazla {maxLength} karakter olabilir."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Microsoft app setup needs attention"
 msgstr "Microsoft uygulama kurulumu dikkat gerektiriyor"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Microsoft connected the account, but did not grant all required permissions to {BRAND_NAME}."
 msgstr "Microsoft hesabı bağladı ancak {BRAND_NAME} için gereken tüm izinleri vermedi."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Microsoft connected the account, but did not grant all required permissions. Reconnect and approve every requested permission. If your organization restricts consent, ask your admin to approve {BRAND_NAME} first."
 msgstr "Microsoft hesabı bağladı ancak gereken tüm izinleri vermedi. Yeniden bağlanın ve istenen tüm izinleri onaylayın. Kuruluşunuz onayı kısıtlıyorsa önce yöneticinizden {BRAND_NAME} uygulamasını onaylamasını isteyin."
 
@@ -8839,15 +8860,15 @@ msgstr "Microsoft hesabı bağladı ancak gereken tüm izinleri vermedi. Yeniden
 msgid "Microsoft denied the request. Please try again or ask your admin to approve access."
 msgstr "Microsoft isteği reddetti. Lütfen tekrar deneyin veya yöneticinizden erişimi onaylamasını isteyin."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Microsoft permissions were not granted"
 msgstr "Microsoft izinleri verilmedi"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Microsoft rejected the requested permissions for this app."
 msgstr "Microsoft, bu uygulama için istenen izinleri reddetti."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Microsoft rejected the requested permissions for this app. Ask your admin to verify the delegated Microsoft Graph permissions and redirect URLs, then try again."
 msgstr "Microsoft, bu uygulama için istenen izinleri reddetti. Yöneticinizden yetki devredilmiş Microsoft Graph izinlerini ve yönlendirme URL'lerini doğrulamasını isteyin, ardından tekrar deneyin."
 
@@ -8859,7 +8880,7 @@ msgstr "Microsoft AADSTS65004 bildirdi; bu, onay ekranının iptal edildiği vey
 msgid "Microsoft returned an OAuth error. Please try again or contact support."
 msgstr "Microsoft bir OAuth hatası döndürdü. Lütfen tekrar deneyin veya destekle iletişime geçin."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Microsoft sign-in was canceled before {BRAND_NAME} received the required permissions. Please try again and complete the consent screen."
 msgstr "Microsoft oturum açma işlemi, {BRAND_NAME} gerekli izinleri almadan iptal edildi. Lütfen tekrar deneyin ve onay ekranını tamamlayın."
 
@@ -8937,7 +8958,7 @@ msgstr "Diğer eylemler"
 msgid "More message actions"
 msgstr "Diğer mesaj eylemleri"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "More Microsoft permissions are required"
 msgstr "Daha fazla Microsoft izni gerekiyor"
 
@@ -10003,7 +10024,7 @@ msgstr "E-postayı aç"
 msgid "Open message"
 msgstr "Mesajı aç"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Open Microsoft admin approval"
 msgstr "Microsoft yönetici onayını aç"
 
@@ -10053,7 +10074,7 @@ msgstr "Açıldı: {firstOpened}"
 msgid "Opening the email on screen"
 msgstr "E-posta ekranda açılıyor"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Operation completed successfully."
 msgstr "İşlem başarıyla tamamlandı."
 
@@ -10151,6 +10172,10 @@ msgstr "Sayfa {page} / {0}"
 #: components/ai-elements/tool.tsx
 msgid "Parameters"
 msgstr "Parametreler"
+
+#: components/MailboxPasswordForm.tsx
+msgid "Password"
+msgstr "Şifre"
 
 #: app/(app)/[emailAccountId]/assistant/TestCustomEmailForm.tsx
 msgid "Paste in email content or write your own. e.g. Receipt from Stripe for $49"
@@ -10849,6 +10874,10 @@ msgstr "Bu yanıtı göndermek için hesabınızı yeniden bağlayın"
 #: app/(app)/[emailAccountId]/meetings/page.tsx
 msgid "Reconnect your calendar"
 msgstr "Takviminizi yeniden bağlayın"
+
+#: components/PermissionsConsent.tsx
+msgid "Reconnect your mailbox"
+msgstr "Posta kutunu yeniden bağla"
 
 #: app/(app)/[emailAccountId]/integrations/IntegrationRow.tsx
 msgid "Reconnecting..."
@@ -12192,6 +12221,10 @@ msgid "Set your email signature to include in all drafted messages. For Outlook,
 msgstr "Hazırlanan tüm mesajlara eklenecek e-posta imzanızı belirleyin. Outlook için imzayı son gönderilen e-postalardan çıkarabiliriz veya elle girebilirsiniz."
 
 #: app/(app)/[emailAccountId]/assistant/settings/PersonalSignatureSetting.tsx
+msgid "Set your email signature to include in all drafted messages. We can extract it from recent sent emails or you can enter it manually."
+msgstr "Tüm taslak mesajlara eklenecek e-posta imzanı ayarla. İmzanı son gönderilen e-postalardan alabiliriz veya elle girebilirsin."
+
+#: app/(app)/[emailAccountId]/assistant/settings/PersonalSignatureSetting.tsx
 msgid "Set your email signature to include in all drafted messages. You can load signatures from Gmail or enter manually."
 msgstr "Hazırlanan tüm mesajlara eklenecek e-posta imzanızı belirleyin. İmzaları Gmail'den yükleyebilir veya elle girebilirsiniz."
 
@@ -12240,7 +12273,7 @@ msgstr "Ayarlar güncellendi!"
 msgid "Settings updated! Please check it works on the Assistant page."
 msgstr "Ayarlar güncellendi! Lütfen Asistan sayfasında çalıştığını kontrol edin."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Setup"
 msgstr "Kurulum"
 
@@ -12794,7 +12827,7 @@ msgstr "Aboneliğin süresi doldu"
 msgid "Subscription Issue"
 msgstr "Abonelik sorunu"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Success"
 msgstr "Başarılı"
 
@@ -13002,11 +13035,11 @@ msgstr "Eşleşen:"
 msgid "That's {emailCount, plural, one {# email} other {# emails}} you won't get again."
 msgstr "Bir daha almayacağınız {emailCount, plural, one {# e-posta} other {# e-posta}}."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "The account was deleted. Sign out to finish removing its mail from this device."
 msgstr "Hesap silindi. E-postalarının bu cihazdan tamamen kaldırılması için oturumu kapatın."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "The authentication request was invalid. Please try again."
 msgstr "Kimlik doğrulama isteği geçersizdi. Lütfen tekrar deneyin."
 
@@ -13026,7 +13059,7 @@ msgstr "Taslak yanıt mesajlaşma kanalına gönderilemedi."
 msgid "The drafts will appear in your inbox, written in your tone.<0/>Our AI learns from your previous conversations to draft the best reply."
 msgstr "Taslaklar, sizin üslubunuzla yazılmış olarak gelen kutunuzda görünür.<0/>Yapay zekamız en iyi yanıtı hazırlamak için önceki konuşmalarınızdan öğrenir."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "The email account has been deleted successfully."
 msgstr "E-posta hesabı başarıyla silindi."
 
@@ -13057,6 +13090,10 @@ msgstr "Entegrasyon bağlı değil. Entegrasyonlar sayfasından bağlayın."
 #: app/(app)/[emailAccountId]/compose/useComposeDraft.ts
 msgid "The local draft will be discarded. A mailbox draft may still exist; check Drafts in Gmail or Outlook."
 msgstr "Yerel taslak silinecek. Posta kutusunda bir taslak hâlâ bulunuyor olabilir; Gmail veya Outlook'taki Taslaklar klasörünü kontrol edin."
+
+#: components/PermissionsConsent.tsx
+msgid "The mail server no longer accepts the saved password. Enter your current password to continue."
+msgstr "Posta sunucusu kayıtlı şifreyi artık kabul etmiyor. Devam etmek için güncel şifreni gir."
 
 #: app/(app)/[emailAccountId]/meetings/page.tsx
 msgid "The meeting notetaker is turned off on this server. Set NEXT_PUBLIC_MEETING_RECORDER_ENABLED=true and see the self-hosting docs to configure it."
@@ -13234,15 +13271,15 @@ msgstr "Bu kurallar yapay zeka tarafından oluşturuldu; ihtiyaçlarınıza gör
 msgid "Thinking..."
 msgstr "Düşünüyor..."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "This account doesn't exist in {BRAND_NAME} yet. Please select 'No, it's a new account' instead."
 msgstr "Bu hesap henüz {BRAND_NAME} içinde yok. Lütfen bunun yerine “Hayır, yeni bir hesap” seçeneğini seçin."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "This account is already linked to another {BRAND_NAME} profile. Sign in to that profile, use a different email account, or contact support if you need help."
 msgstr "Bu hesap zaten başka bir {BRAND_NAME} profiline bağlı. O profile giriş yapın, farklı bir e-posta hesabı kullanın veya yardıma ihtiyacınız varsa destekle iletişime geçin."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "This account is already linked to your profile."
 msgstr "Bu hesap zaten profilinize bağlı."
 
@@ -14221,6 +14258,10 @@ msgstr "İstemi kullan"
 msgid "Use public channel"
 msgstr "Herkese açık kanalı kullan"
 
+#: app/(app)/accounts/AddAccount.tsx
+msgid "Use the password of your mailbox on the mail server."
+msgstr "Posta sunucusundaki posta kutunun şifresini kullan."
+
 #: app/(app)/[emailAccountId]/drive/ConnectDrive.tsx
 msgid "Use your existing folders"
 msgstr "Mevcut klasörlerinizi kullanın"
@@ -14477,11 +14518,11 @@ msgstr "Bu yanıtı kaydedemedik ama devam edebilirsiniz."
 msgid "We couldn't send your message. Please try again."
 msgstr "Mesajınızı gönderemedik. Lütfen tekrar deneyin."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "We couldn't validate the account authorization response. Please try linking the account again."
 msgstr "Hesap yetkilendirme yanıtını doğrulayamadık. Lütfen hesabı yeniden bağlamayı deneyin."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "We couldn't validate the account authorization response. Please try linking the account again. If the problem continues, contact support."
 msgstr "Hesap yetkilendirme yanıtını doğrulayamadık. Lütfen hesabı yeniden bağlamayı deneyin. Sorun devam ederse destekle iletişime geçin."
 
@@ -14851,7 +14892,7 @@ msgstr "Yazım stili kaydedildi!"
 msgid "Wrong"
 msgstr "Yanlış"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Wrong account signed in"
 msgstr "Yanlış hesapla oturum açıldı"
 
@@ -14969,7 +15010,7 @@ msgstr "{BRAND_NAME} uygulamasının çalışması için oturum açmanız ve tü
 msgid "You need to set an AI API key to use this feature."
 msgstr "Bu özelliği kullanmak için bir yapay zeka API anahtarı ayarlamanız gerekir."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "You signed in with a different account than the one you were reconnecting. Sign out of that provider, or pick the original account, and try again."
 msgstr "Yeniden bağlamaya çalıştığınız hesaptan farklı bir hesapla oturum açtınız. İlgili sağlayıcıdan çıkış yapın veya asıl hesabı seçin ve tekrar deneyin."
 
@@ -15030,11 +15071,11 @@ msgstr "Erişiminiz başka birinin oluşturduğu bir plandan geliyor. Faturaland
 msgid "Your access to this conversation has ended."
 msgstr "Bu konuşmaya erişiminiz sona erdi."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Your account permissions were refreshed."
 msgstr "Hesap izinleriniz yenilendi."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Your accounts have been merged."
 msgstr "Hesaplarınız birleştirildi."
 
@@ -15092,11 +15133,11 @@ msgstr "Lisansınız etkinleştirildi"
 msgid "Your meeting notetaker is still enabled. Connect a calendar so it can find upcoming meetings."
 msgstr "Toplantı not alıcınız hâlâ etkin. Yaklaşan toplantıları bulabilmesi için bir takvim bağlayın."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Your Microsoft 365 organization requires admin approval before {BRAND_NAME} can access this account."
 msgstr "Microsoft 365 kuruluşunuz, {BRAND_NAME} bu hesaba erişmeden önce yönetici onayı gerektiriyor."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Your Microsoft 365 organization requires admin approval before {BRAND_NAME} can access this account. Ask your Microsoft 365 admin to approve {BRAND_NAME}, then try again."
 msgstr "Microsoft 365 kuruluşunuz, {BRAND_NAME} bu hesaba erişmeden önce yönetici onayı gerektiriyor. Microsoft 365 yöneticinizden {BRAND_NAME} uygulamasını onaylamasını isteyin, ardından tekrar deneyin."
 
@@ -15108,7 +15149,7 @@ msgstr "Microsoft 365 kiracınız yönetici onayı gerektiriyor. Bir yöneticide
 msgid "Your Microsoft account is connected, but {BRAND_NAME} is missing one or more required Microsoft 365 permissions."
 msgstr "Microsoft hesabınız bağlı ancak {BRAND_NAME} için gerekli Microsoft 365 izinlerinden bir veya daha fazlası eksik."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Your new account has been linked."
 msgstr "Yeni hesabınız bağlandı."
 

@@ -132,6 +132,7 @@ import {
   EmailAccountScopeProvider,
   useAccount,
 } from "@/providers/EmailAccountProvider";
+import { hasMailFolders } from "@/utils/email-folders";
 import {
   isGoogleProvider,
   isMicrosoftProvider,
@@ -1496,7 +1497,7 @@ export function MailShell() {
     };
     const provider = readerEmailAccount?.account.provider;
     const supportsLabels =
-      isGoogleProvider(provider) || isMicrosoftProvider(provider);
+      isGoogleProvider(provider) || hasMailFolders(provider);
     const openPicker = (mode: "label" | "move") => {
       if (!openThreadKey || !openThreadSelection) return;
       setLabelPicker({
@@ -1568,11 +1569,11 @@ export function MailShell() {
       : accountsData?.emailAccounts.find(
           (account) => account.id === labelAccountId,
         );
-  // Outlook categories use the same engine membership command as Gmail labels.
+  // Outlook categories and IMAP labels use the same engine membership command as Gmail labels.
   const canLabel =
     currentThreadTargets.length > 0 &&
     (isGoogleProvider(labelAccount?.account.provider) ||
-      isMicrosoftProvider(labelAccount?.account.provider)) &&
+      hasMailFolders(labelAccount?.account.provider)) &&
     currentThreadTargets.every(
       (target) => target.emailAccountId === labelAccountId,
     );
@@ -2573,6 +2574,7 @@ export function MailShell() {
                 searchFolders={searchFolders}
                 searchVariant={getMailSearchVariant({
                   isAllAccounts,
+                  isGoogle,
                   isOutlook,
                 })}
                 onToggleLayout={toggleLayout}
@@ -2894,14 +2896,16 @@ function getScopeTitle({
 
 function getMailSearchVariant({
   isAllAccounts,
+  isGoogle,
   isOutlook,
 }: {
   isAllAccounts: boolean;
+  isGoogle: boolean;
   isOutlook: boolean;
 }): "gmail" | "outlook" | "common" {
   if (isAllAccounts) return "common";
   if (isOutlook) return "outlook";
-  return "gmail";
+  return isGoogle ? "gmail" : "common";
 }
 
 function useStableOrderedIds(threads: ListThread[]) {

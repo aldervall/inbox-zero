@@ -23,6 +23,7 @@ import { reportMailEngineStartupFailure } from "./startup-failure";
 import type { MailEngineStartupStage } from "./startup-error";
 import { usePathname } from "next/navigation";
 import type { MailClient } from "@inboxzero/mail-core/engine";
+import { providerSchema } from "@inboxzero/mail-core/identities";
 import { withOptimisticChanges } from "@inboxzero/mail-core/optimistic-client";
 import { MailEngineProvider } from "@inboxzero/mail-react/MailEngineProvider";
 import { LoadingContent } from "@/components/LoadingContent";
@@ -41,7 +42,6 @@ import {
   selectMailEngineRuntimeMode,
   shouldStartMailEngine,
 } from "@/utils/mail-engine/runtime-mode";
-import { isMicrosoftProvider } from "@/utils/email/provider-types";
 import { fetchEmailAccounts } from "@/utils/fetch-email-accounts";
 import { followMailboxChanges } from "@/utils/mail-engine/follow-mailbox-changes";
 import { hydrateReplyDrafts } from "@/utils/mail-engine/reply-drafts";
@@ -199,7 +199,7 @@ function MailEngineRuntimeInner({ children }: { children: ReactNode }) {
     if (mode === "unavailable") {
       return;
     }
-    const mailProvider = isMicrosoftProvider(provider) ? "microsoft" : "google";
+    const mailProvider = providerSchema.catch("google").parse(provider);
     const abort = new AbortController();
     let published: MailClient | undefined;
     let stage: MailEngineStartupStage =

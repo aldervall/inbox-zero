@@ -79,6 +79,43 @@ describe("LoginForm", () => {
     window.inboxZeroDesktop = undefined;
   });
 
+  it("sends an OIDC user on to connect a mailbox", async () => {
+    mockSignInSocial.mockResolvedValue({ data: {} });
+    render(
+      <LoginForm
+        enabledProviders={["oidc"]}
+        useGoogleOauthEmulator={false}
+        oidcProviderName="Example ID"
+      />,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Sign in with Example ID" }),
+    );
+
+    await waitFor(() =>
+      expect(mockSignInSocial).toHaveBeenCalledWith(
+        expect.objectContaining({
+          provider: "oidc",
+          callbackURL: expect.stringMatching(/^\/connect-mailbox/),
+        }),
+      ),
+    );
+  });
+
+  it("links to the mailbox password page and keeps the destination", () => {
+    mockUseSearchParams.mockReturnValue({ get: () => "/accounts" });
+    render(
+      <LoginForm enabledProviders={["imap"]} useGoogleOauthEmulator={false} />,
+    );
+
+    expect(
+      screen
+        .getByRole("link", { name: "Sign in with email and password" })
+        .getAttribute("href"),
+    ).toBe("/login/mailbox?next=%2Faccounts");
+  });
+
   it("keeps secondary options off the main login page", () => {
     render(
       <LoginForm

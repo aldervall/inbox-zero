@@ -435,8 +435,10 @@ export async function unwatchEmails({
 
 // Account-level issues are recorded by the provider wrapper (which disconnects
 // the account), and transient Google errors clear up on the next cron run.
-function isExpectedWatchFailure(error: unknown, providerName: string) {
-  const provider = isMicrosoftProvider(providerName) ? "microsoft" : "google";
+function isExpectedWatchFailure(
+  error: unknown,
+  provider: EmailProvider["name"],
+) {
   if (classifyEmailAccountProviderIssue({ error, provider })) return true;
   if (provider !== "google") return false;
 

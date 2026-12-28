@@ -43,7 +43,7 @@ import {
   useArchiveSenderStatus,
   useArchiveSenderQueueActions,
 } from "@/store/archive-sender-queue";
-import { getEmailUrl, getGmailSearchUrl } from "@/utils/url";
+import { getAddressSearchLink, getThreadLink } from "@/utils/mailbox-links";
 import { MessageText } from "@/components/Typography";
 import { CreateCategoryDialog } from "@/app/(app)/[emailAccountId]/smart-categories/CreateCategoryButton";
 import {
@@ -74,7 +74,7 @@ export function GroupedTable({
   categories: CategoryWithRules[];
 }) {
   const { t } = useLingui();
-  const { emailAccountId, userEmail } = useAccount();
+  const { emailAccountId, provider, userEmail } = useAccount();
   const { queueArchiveSenders } = useArchiveSenderQueueActions(emailAccountId);
 
   const categoryMap = useMemo(
@@ -133,7 +133,11 @@ export function GroupedTable({
         accessorKey: "address",
         cell: ({ row }) => (
           <Link
-            href={getGmailSearchUrl(row.original.address, userEmail)}
+            href={getAddressSearchLink(row.original.address, {
+              emailAccountId,
+              userEmail,
+              provider,
+            })}
             target="_blank"
             className="hover:underline"
           >
@@ -187,7 +191,7 @@ export function GroupedTable({
         ),
       },
     ],
-    [categories, userEmail, emailAccountId, t],
+    [categories, userEmail, emailAccountId, provider, t],
   );
 
   const table = useReactTable({
@@ -490,7 +494,7 @@ function ExpandedRows({
   userEmail: string;
 }) {
   const { i18n } = useLingui();
-  const { provider } = useAccount();
+  const { emailAccountId, provider } = useAccount();
 
   const { data, isLoading, error } = useThreads({
     fromEmail: sender,
@@ -542,7 +546,11 @@ function ExpandedRows({
             </TableCell>
             <TableCell className="py-3">
               <Link
-                href={getEmailUrl(thread.id, userEmail, provider)}
+                href={getThreadLink(thread.id, {
+                  emailAccountId,
+                  userEmail,
+                  provider,
+                })}
                 target="_blank"
                 className="hover:underline"
               >

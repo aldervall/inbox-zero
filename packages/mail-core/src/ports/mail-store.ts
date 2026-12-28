@@ -189,7 +189,7 @@ export type MailStoreInspection = {
   revision: LocalRevision;
   accounts: Array<{
     accountId: string;
-    provider: "google" | "microsoft";
+    provider: "google" | "microsoft" | "imap";
     generation: string;
     assistantCursor: string | null;
     connection: "ready" | "offline" | "blocked_auth";
@@ -330,7 +330,7 @@ export interface MailStore {
   }): Promise<LocalRevision>;
   ensureAccount(input: {
     accountId: string;
-    provider: "google" | "microsoft";
+    provider: "google" | "microsoft" | "imap";
     generation: string;
   }): Promise<LocalRevision>;
   evictReplaceableContent(): Promise<{ evictedBodies: number }>;
@@ -400,7 +400,7 @@ export interface MailStore {
   readInboxFreshness(): Promise<
     Array<{
       accountId: string;
-      provider: "google" | "microsoft";
+      provider: "google" | "microsoft" | "imap";
       connection: "ready" | "offline" | "blocked_auth";
       newestInboxMessageAtMs: number | null;
     }>

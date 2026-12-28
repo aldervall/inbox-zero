@@ -41,6 +41,7 @@ import {
   markReadThreadAction,
 } from "@/utils/actions/mail";
 import { normalizeInlineEmailThreadIds } from "@/utils/ai/assistant/inline-email-actions";
+import { hasMailFolders } from "@/utils/email-folders";
 import { getEmailUrlForMessage } from "@/utils/url";
 import { formatShortDate } from "@/utils/date";
 import { extractEmailAddress, extractNameFromEmail } from "@/utils/email";
@@ -1027,7 +1028,7 @@ function getInlineEmailExternalUrl({
 }) {
   if (externalUrl) return externalUrl;
   if (!threadId) return null;
-  if (provider === "microsoft") return null;
+  if (hasMailFolders(provider)) return null;
 
   return getEmailUrlForMessage(
     messageId ?? threadId,

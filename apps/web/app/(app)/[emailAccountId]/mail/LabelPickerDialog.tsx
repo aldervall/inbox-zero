@@ -23,6 +23,7 @@ import { isLabelsKey, useLabels } from "@/hooks/useLabels";
 import type { EmailLabel } from "@/providers/email-label-types";
 import { useAccount } from "@/providers/EmailAccountProvider";
 import { createLabelAction } from "@/utils/actions/mail";
+import { hasMailFolders } from "@/utils/email-folders";
 import { isMicrosoftProvider } from "@/utils/email/provider-types";
 import { getActionErrorMessage } from "@/utils/error";
 import {
@@ -58,8 +59,9 @@ export function LabelPickerDialog({
   const { t, i18n } = useLingui();
   const { emailAccountId, provider } = useAccount();
   const isMove = mode === "move";
-  // Outlook categories don't change where a message lives, so moves target real folders.
-  const isFolderMove = isMove && isMicrosoftProvider(provider);
+  // Outlook categories and IMAP labels don't change where a message lives, so
+  // moves target real folders.
+  const isFolderMove = isMove && hasMailFolders(provider);
   const {
     userLabels,
     isLoading: isLoadingLabels,

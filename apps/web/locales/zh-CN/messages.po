@@ -739,7 +739,7 @@ msgstr "{successCount, plural, other {已成功发送 # 封邀请！}}"
 msgid "{successful} of {total} completed; stopped to avoid more requests"
 msgstr "已完成 {successful}/{total}；为避免更多请求已停止"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "{summary} This usually means your Microsoft 365 organization allowed sign-in, but did not return all of the permissions needed to finish connecting the account."
 msgstr "{summary} 这通常意味着你的 Microsoft 365 组织允许了登录，但没有返回完成账号连接所需的全部权限。"
 
@@ -1104,15 +1104,15 @@ msgstr "一周"
 msgid "Account"
 msgstr "账号"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Account added successfully!"
 msgstr "账号添加成功！"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Account already exists"
 msgstr "账号已存在"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Account already linked"
 msgstr "账号已关联"
 
@@ -1120,28 +1120,28 @@ msgstr "账号已关联"
 msgid "Account deleted!"
 msgstr "账号已删除！"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Account linking failed"
 msgstr "账号关联失败"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Account merged successfully!"
 msgstr "账号合并成功！"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Account not found"
 msgstr "未找到账号"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Account options"
 msgstr "账号选项"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Account reconnected successfully!"
 msgstr "账号重新连接成功！"
 
 #: app/(app)/[emailAccountId]/mail/MailAccountTabs.tsx
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 #: components/AccountCommandList.tsx
 #: components/AccountSwitcher.tsx
 msgid "Accounts"
@@ -1283,6 +1283,10 @@ msgstr "添加自定义服务器"
 #: app/(app)/[emailAccountId]/assistant/RuleStep.tsx
 msgid "Add delay"
 msgstr "添加延迟"
+
+#: app/(app)/accounts/AddAccount.tsx
+msgid "Add email and password"
+msgstr "添加邮箱和密码"
 
 #: app/(app)/[emailAccountId]/calendars/BookingLinkFields.tsx
 msgid "Add events to"
@@ -1442,7 +1446,7 @@ msgstr "正在添加到知识库..."
 msgid "Additional information used by the AI to categorize senders"
 msgstr "AI 用于为发件人分类的补充信息"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Additional permissions if you later connect other Microsoft features"
 msgstr "如果你之后连接其他 Microsoft 功能，所需的额外权限"
 
@@ -1451,7 +1455,7 @@ msgstr "如果你之后连接其他 Microsoft 功能，所需的额外权限"
 msgid "Admin"
 msgstr "管理员"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Admin approval required"
 msgstr "需要管理员批准"
 
@@ -1712,7 +1716,7 @@ msgstr "保存设置时出错"
 
 #: app/(app)/[emailAccountId]/assistant/BulkRunRules.tsx
 #: app/(app)/[emailAccountId]/calendars/CalendarConnections.tsx
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "An error occurred. Please try again."
 msgstr "出错了，请重试。"
 
@@ -2036,12 +2040,12 @@ msgstr "确定要删除“{0}”吗？此操作无法撤销。"
 
 #. placeholder {0}: emailAccount.email
 #. placeholder {1}: emailAccount.email
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Are you sure you want to delete \"{0}\"? This is your primary account. You will be logged out and need to log in again. Your oldest remaining account will become your new primary account. All data for \"{1}\" will be permanently deleted from {BRAND_NAME}."
 msgstr "确定要删除“{0}”吗？这是你的主账号。你将被退出登录，需要重新登录。你剩余账号中最早添加的一个将成为新的主账号。“{1}”的所有数据将从 {BRAND_NAME} 中永久删除。"
 
 #. placeholder {0}: emailAccount.email
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Are you sure you want to delete \"{0}\"? This will delete all data for it on {BRAND_NAME}."
 msgstr "确定要删除“{0}”吗？这会删除它在 {BRAND_NAME} 上的所有数据。"
 
@@ -2084,7 +2088,7 @@ msgstr "确定要移除此服务器吗？这会永久删除它的连接、凭据
 msgid "Ask me anything"
 msgstr "随便问我"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Ask your Microsoft 365 admin to approve {BRAND_NAME} for the Microsoft Graph permissions below, then try again."
 msgstr "请让你的 Microsoft 365 管理员批准 {BRAND_NAME} 获取下列 Microsoft Graph 权限，然后重试。"
 
@@ -2176,7 +2180,7 @@ msgstr "身份验证提供商"
 msgid "Authentication"
 msgstr "身份验证"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Authentication failed"
 msgstr "身份验证失败"
 
@@ -2528,7 +2532,7 @@ msgstr "归拢我的收件箱"
 msgid "Bypass Premium"
 msgstr "跳过 Premium"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Calendar"
 msgstr "日历"
 
@@ -3590,6 +3594,10 @@ msgstr "连接云盘"
 msgid "Connect Google Drive"
 msgstr "连接 Google Drive"
 
+#: components/MailboxPasswordForm.tsx
+msgid "Connect mailbox"
+msgstr "连接邮箱"
+
 #: app/(app)/[emailAccountId]/settings/McpSection.tsx
 msgid "Connect MCP"
 msgstr "连接 MCP"
@@ -3900,6 +3908,10 @@ msgstr "无法确认此邮件操作。"
 #: app/(app)/[emailAccountId]/compose/useComposeSend.ts
 msgid "Could not confirm this reply was queued. Check the thread delivery status before retrying."
 msgstr "无法确认此回复已加入队列。重试前请先检查会话的送达状态。"
+
+#: components/MailboxPasswordForm.tsx
+msgid "Could not connect the mailbox"
+msgstr "无法连接邮箱"
 
 #. placeholder {0}: integration.displayName
 #: app/(app)/[emailAccountId]/integrations/IntegrationRow.tsx
@@ -4406,7 +4418,7 @@ msgstr "定义"
 #: app/(app)/[emailAccountId]/mail/ThreadActionsMenu.tsx
 #: app/(app)/[emailAccountId]/meetings/MeetingDetail.tsx
 #: app/(app)/[emailAccountId]/settings/DeleteSection.tsx
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 #: app/(app)/organization/[organizationId]/rules/OrgRules.tsx
 #: components/assistant-chat/ChatHistoryItem.tsx
 #: components/assistant-chat/DeleteChatDialog.tsx
@@ -4454,7 +4466,7 @@ msgstr "删除 /{0}？此操作无法撤销。"
 msgid "Delete account"
 msgstr "删除账号"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Delete Account"
 msgstr "删除账号"
 
@@ -4826,7 +4838,7 @@ msgstr "忽略失败的回复"
 msgid "Do nothing"
 msgstr "不执行任何操作"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Docs and OneDrive"
 msgstr "文档和 OneDrive"
 
@@ -5166,6 +5178,7 @@ msgstr "通过 AI 编辑"
 #: app/(app)/[emailAccountId]/cold-email-blocker/ColdEmailRejected.tsx
 #: app/(app)/[emailAccountId]/integrations/RequestAccessDialog.tsx
 #: components/assistant-chat/inline-email-card.tsx
+#: components/MailboxPasswordForm.tsx
 #: components/messaging/DeliveryChannelsSetting.tsx
 msgid "Email"
 msgstr "邮件"
@@ -5182,7 +5195,7 @@ msgstr "邮件 + 聊天应用"
 msgid "Email account"
 msgstr "邮箱账号"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Email account deleted"
 msgstr "邮箱账号已删除"
 
@@ -5227,7 +5240,7 @@ msgstr "邮箱地址"
 msgid "Email Analytics"
 msgstr "邮件分析"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Email and inbox connection"
 msgstr "邮箱与收件箱连接"
 
@@ -5473,7 +5486,7 @@ msgstr "环境"
 #: app/(app)/[emailAccountId]/assistant/ResultDisplay.tsx
 #: app/(app)/[emailAccountId]/assistant/RuleForm.tsx
 #: app/(app)/[emailAccountId]/bulk-unsubscribe/common.tsx
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 #: components/ai-elements/tool.tsx
 msgid "Error"
 msgstr "错误"
@@ -5539,7 +5552,7 @@ msgstr "创建片段时出错"
 msgid "Error deleting account: {message}"
 msgstr "删除账号时出错：{message}"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Error deleting email account"
 msgstr "删除邮箱账号时出错"
 
@@ -5630,6 +5643,10 @@ msgstr "加载推荐数据时出错"
 #: app/(app)/[emailAccountId]/assistant/settings/PersonalSignatureSetting.tsx
 msgid "Error loading signature from {providerName}"
 msgstr "从 {providerName} 加载签名时出错"
+
+#: app/(app)/[emailAccountId]/assistant/settings/PersonalSignatureSetting.tsx
+msgid "Error loading signature from sent emails"
+msgstr "从已发送邮件加载签名时出错"
 
 #: app/(app)/[emailAccountId]/cold-email-blocker/ColdEmailList.tsx
 msgid "Error marking not cold email!"
@@ -6029,7 +6046,7 @@ msgstr "生成代码失败"
 msgid "Failed to keep {count, plural, one {# sender} other {# senders}}"
 msgstr "保留 {count, plural, other {# 个发件人}} 失败"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Failed to link account. Please try again."
 msgstr "关联账号失败。请重试。"
 
@@ -6090,7 +6107,7 @@ msgstr "处理邮件失败"
 msgid "Failed to process emails. Please try again."
 msgstr "处理邮件失败。请重试。"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Failed to receive authentication code. Please try again."
 msgstr "接收验证码失败。请重试。"
 
@@ -7544,7 +7561,7 @@ msgstr "无效的日历请求"
 msgid "Invalid delay value"
 msgstr "无效的延迟值"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Invalid request"
 msgstr "无效的请求"
 
@@ -7552,7 +7569,7 @@ msgstr "无效的请求"
 msgid "Invalid response"
 msgstr "无效的响应"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Invalid response from provider"
 msgstr "提供商返回了无效的响应"
 
@@ -8330,6 +8347,10 @@ msgstr "已用 LLM 令牌"
 msgid "Load from {providerName}"
 msgstr "从 {providerName} 加载"
 
+#: app/(app)/[emailAccountId]/assistant/settings/PersonalSignatureSetting.tsx
+msgid "Load from sent emails"
+msgstr "从已发送邮件加载"
+
 #: app/(app)/[emailAccountId]/mail/ThreadList.tsx
 #: app/(app)/[emailAccountId]/stats/LoadStatsButton.tsx
 msgid "Load more"
@@ -8435,7 +8456,7 @@ msgstr "加载中..."
 msgid "Loading…"
 msgstr "加载中…"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Local mailbox still on this device"
 msgstr "本地邮箱仍保留在此设备上"
 
@@ -8823,15 +8844,15 @@ msgstr "消息已复制到剪贴板"
 msgid "Messages can be up to {maxLength} characters."
 msgstr "消息最多可包含 {maxLength} 个字符。"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Microsoft app setup needs attention"
 msgstr "Microsoft 应用设置需要处理"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Microsoft connected the account, but did not grant all required permissions to {BRAND_NAME}."
 msgstr "Microsoft 已连接该账号，但未向 {BRAND_NAME} 授予所有必需的权限。"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Microsoft connected the account, but did not grant all required permissions. Reconnect and approve every requested permission. If your organization restricts consent, ask your admin to approve {BRAND_NAME} first."
 msgstr "Microsoft 已连接该账号，但未授予所有必需的权限。请重新连接并批准所有请求的权限。如果你的组织限制了授权，请先让管理员批准 {BRAND_NAME}。"
 
@@ -8839,15 +8860,15 @@ msgstr "Microsoft 已连接该账号，但未授予所有必需的权限。请�
 msgid "Microsoft denied the request. Please try again or ask your admin to approve access."
 msgstr "Microsoft 拒绝了该请求。请重试，或请管理员批准访问。"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Microsoft permissions were not granted"
 msgstr "未授予 Microsoft 权限"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Microsoft rejected the requested permissions for this app."
 msgstr "Microsoft 拒绝了此应用请求的权限。"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Microsoft rejected the requested permissions for this app. Ask your admin to verify the delegated Microsoft Graph permissions and redirect URLs, then try again."
 msgstr "Microsoft 拒绝了此应用请求的权限。请让管理员核实委托的 Microsoft Graph 权限和重定向 URL，然后重试。"
 
@@ -8859,7 +8880,7 @@ msgstr "Microsoft 报告了 AADSTS65004，表示授权页面被取消或未完�
 msgid "Microsoft returned an OAuth error. Please try again or contact support."
 msgstr "Microsoft 返回了 OAuth 错误。请重试或联系支持团队。"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Microsoft sign-in was canceled before {BRAND_NAME} received the required permissions. Please try again and complete the consent screen."
 msgstr "在 {BRAND_NAME} 获得所需权限之前，Microsoft 登录已被取消。请重试并完成授权页面。"
 
@@ -8937,7 +8958,7 @@ msgstr "更多操作"
 msgid "More message actions"
 msgstr "更多邮件操作"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "More Microsoft permissions are required"
 msgstr "需要更多 Microsoft 权限"
 
@@ -10003,7 +10024,7 @@ msgstr "打开邮件"
 msgid "Open message"
 msgstr "打开邮件"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Open Microsoft admin approval"
 msgstr "打开 Microsoft 管理员审批"
 
@@ -10053,7 +10074,7 @@ msgstr "已于 {firstOpened} 打开"
 msgid "Opening the email on screen"
 msgstr "正在屏幕上打开邮件"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Operation completed successfully."
 msgstr "操作已成功完成。"
 
@@ -10151,6 +10172,10 @@ msgstr "第 {page} 页，共 {0} 页"
 #: components/ai-elements/tool.tsx
 msgid "Parameters"
 msgstr "参数"
+
+#: components/MailboxPasswordForm.tsx
+msgid "Password"
+msgstr "密码"
 
 #: app/(app)/[emailAccountId]/assistant/TestCustomEmailForm.tsx
 msgid "Paste in email content or write your own. e.g. Receipt from Stripe for $49"
@@ -10849,6 +10874,10 @@ msgstr "重新连接你的账号以发送此回复"
 #: app/(app)/[emailAccountId]/meetings/page.tsx
 msgid "Reconnect your calendar"
 msgstr "重新连接你的日历"
+
+#: components/PermissionsConsent.tsx
+msgid "Reconnect your mailbox"
+msgstr "重新连接你的邮箱"
 
 #: app/(app)/[emailAccountId]/integrations/IntegrationRow.tsx
 msgid "Reconnecting..."
@@ -12192,6 +12221,10 @@ msgid "Set your email signature to include in all drafted messages. For Outlook,
 msgstr "设置邮件签名，将包含在所有起草的邮件中。对于 Outlook，我们可以从最近已发送的邮件中提取，你也可以手动输入。"
 
 #: app/(app)/[emailAccountId]/assistant/settings/PersonalSignatureSetting.tsx
+msgid "Set your email signature to include in all drafted messages. We can extract it from recent sent emails or you can enter it manually."
+msgstr "设置要包含在所有草稿邮件中的邮件签名。我们可以从最近发送的邮件中提取，你也可以手动输入。"
+
+#: app/(app)/[emailAccountId]/assistant/settings/PersonalSignatureSetting.tsx
 msgid "Set your email signature to include in all drafted messages. You can load signatures from Gmail or enter manually."
 msgstr "设置邮件签名，将包含在所有起草的邮件中。你可以从 Gmail 加载签名，也可以手动输入。"
 
@@ -12240,7 +12273,7 @@ msgstr "设置已更新！"
 msgid "Settings updated! Please check it works on the Assistant page."
 msgstr "设置已更新！请在助手页面确认其是否正常运行。"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Setup"
 msgstr "设置"
 
@@ -12794,7 +12827,7 @@ msgstr "订阅已过期"
 msgid "Subscription Issue"
 msgstr "订阅问题"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Success"
 msgstr "成功"
 
@@ -13002,11 +13035,11 @@ msgstr "匹配内容："
 msgid "That's {emailCount, plural, one {# email} other {# emails}} you won't get again."
 msgstr "这样你就不会再收到 {emailCount, plural, other {# 封邮件}}了。"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "The account was deleted. Sign out to finish removing its mail from this device."
 msgstr "账号已删除。请退出登录，以完成从此设备上移除其邮件。"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "The authentication request was invalid. Please try again."
 msgstr "身份验证请求无效。请重试。"
 
@@ -13026,7 +13059,7 @@ msgstr "无法将草稿回复发送到消息渠道。"
 msgid "The drafts will appear in your inbox, written in your tone.<0/>Our AI learns from your previous conversations to draft the best reply."
 msgstr "草稿将以你的语气风格出现在收件箱中。<0/>我们的 AI 会从你以往的对话中学习，起草最合适的回复。"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "The email account has been deleted successfully."
 msgstr "邮箱账号已成功删除。"
 
@@ -13057,6 +13090,10 @@ msgstr "该集成尚未连接。请在集成页面进行连接。"
 #: app/(app)/[emailAccountId]/compose/useComposeDraft.ts
 msgid "The local draft will be discarded. A mailbox draft may still exist; check Drafts in Gmail or Outlook."
 msgstr "本地草稿将被丢弃。邮箱中可能仍存在草稿；请在 Gmail 或 Outlook 的草稿箱中查看。"
+
+#: components/PermissionsConsent.tsx
+msgid "The mail server no longer accepts the saved password. Enter your current password to continue."
+msgstr "邮件服务器不再接受已保存的密码。请输入当前密码以继续。"
 
 #: app/(app)/[emailAccountId]/meetings/page.tsx
 msgid "The meeting notetaker is turned off on this server. Set NEXT_PUBLIC_MEETING_RECORDER_ENABLED=true and see the self-hosting docs to configure it."
@@ -13234,15 +13271,15 @@ msgstr "这些规则由 AI 生成，你可以根据自己的需要随意调整�
 msgid "Thinking..."
 msgstr "思考中..."
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "This account doesn't exist in {BRAND_NAME} yet. Please select 'No, it's a new account' instead."
 msgstr "此账号尚未在 {BRAND_NAME} 中存在。请改为选择“不，这是新账号”。"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "This account is already linked to another {BRAND_NAME} profile. Sign in to that profile, use a different email account, or contact support if you need help."
 msgstr "此账号已关联到另一个 {BRAND_NAME} 个人资料。请登录该个人资料、使用其他邮箱账号，或在需要帮助时联系支持团队。"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "This account is already linked to your profile."
 msgstr "此账号已关联到你的个人资料。"
 
@@ -14221,6 +14258,10 @@ msgstr "使用提示词"
 msgid "Use public channel"
 msgstr "使用公开频道"
 
+#: app/(app)/accounts/AddAccount.tsx
+msgid "Use the password of your mailbox on the mail server."
+msgstr "请使用你在邮件服务器上的邮箱密码。"
+
 #: app/(app)/[emailAccountId]/drive/ConnectDrive.tsx
 msgid "Use your existing folders"
 msgstr "使用你现有的文件夹"
@@ -14477,11 +14518,11 @@ msgstr "我们无法保存该回答，但你可以继续。"
 msgid "We couldn't send your message. Please try again."
 msgstr "我们无法发送你的消息。请重试。"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "We couldn't validate the account authorization response. Please try linking the account again."
 msgstr "我们无法验证账号授权响应。请重新尝试关联账号。"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "We couldn't validate the account authorization response. Please try linking the account again. If the problem continues, contact support."
 msgstr "我们无法验证账号授权响应。请重新尝试关联账号。如果问题仍然存在，请联系支持团队。"
 
@@ -14851,7 +14892,7 @@ msgstr "写作风格已保存！"
 msgid "Wrong"
 msgstr "错误"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Wrong account signed in"
 msgstr "登录了错误的账号"
 
@@ -14969,7 +15010,7 @@ msgstr "你必须登录并授予所有权限，{BRAND_NAME} 才能正常工作�
 msgid "You need to set an AI API key to use this feature."
 msgstr "你需要设置 AI API 密钥才能使用此功能。"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "You signed in with a different account than the one you were reconnecting. Sign out of that provider, or pick the original account, and try again."
 msgstr "你登录的账号与你正在重新连接的账号不同。请退出该服务商的登录，或选择原来的账号，然后重试。"
 
@@ -15030,11 +15071,11 @@ msgstr "你的访问权限来自他人设置的套餐。如需自行管理账单
 msgid "Your access to this conversation has ended."
 msgstr "你对此会话的访问权限已结束。"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Your account permissions were refreshed."
 msgstr "你的账号权限已刷新。"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Your accounts have been merged."
 msgstr "你的账号已合并。"
 
@@ -15092,11 +15133,11 @@ msgstr "你的许可证已激活"
 msgid "Your meeting notetaker is still enabled. Connect a calendar so it can find upcoming meetings."
 msgstr "你的会议记录助手仍处于启用状态。请连接日历，以便它能找到即将举行的会议。"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Your Microsoft 365 organization requires admin approval before {BRAND_NAME} can access this account."
 msgstr "你的 Microsoft 365 组织需要管理员批准，{BRAND_NAME} 才能访问此账号。"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Your Microsoft 365 organization requires admin approval before {BRAND_NAME} can access this account. Ask your Microsoft 365 admin to approve {BRAND_NAME}, then try again."
 msgstr "你的 Microsoft 365 组织需要管理员批准，{BRAND_NAME} 才能访问此账号。请让你的 Microsoft 365 管理员批准 {BRAND_NAME}，然后重试。"
 
@@ -15108,7 +15149,7 @@ msgstr "你的 Microsoft 365 租户需要管理员批准。请让管理员在 En
 msgid "Your Microsoft account is connected, but {BRAND_NAME} is missing one or more required Microsoft 365 permissions."
 msgstr "你的 Microsoft 账号已连接，但 {BRAND_NAME} 缺少一项或多项所需的 Microsoft 365 权限。"
 
-#: app/(app)/accounts/page.tsx
+#: app/(app)/accounts/AccountsContent.tsx
 msgid "Your new account has been linked."
 msgstr "你的新账号已关联。"
 

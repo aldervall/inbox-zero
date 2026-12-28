@@ -34,7 +34,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/utils";
-import { isGoogleProvider } from "@/utils/email/provider-types";
+import { isGoogleProvider, isImapProvider } from "@/utils/email/provider-types";
 
 export function PersonalSignatureSetting() {
   const { t } = useLingui();
@@ -77,6 +77,7 @@ function SignatureDialog({
   const [manualSignature, setManualSignature] = useState(currentSignature);
 
   const isGmail = isGoogleProvider(provider);
+  const isImap = isImapProvider(provider);
   const providerName = isGmail ? "Gmail" : "Outlook";
 
   const { execute: executeSave, isExecuting: isSaving } = useAction(
@@ -105,7 +106,9 @@ function SignatureDialog({
 
     if (result?.serverError) {
       toastError({
-        title: t`Error loading signature from ${providerName}`,
+        title: isImap
+          ? t`Error loading signature from sent emails`
+          : t`Error loading signature from ${providerName}`,
         description: result.serverError,
       });
       return;
@@ -140,7 +143,7 @@ function SignatureDialog({
         other: "# signatures",
       })}`,
     });
-  }, [executeFetchSignatures, isGmail, providerName, t]);
+  }, [executeFetchSignatures, isGmail, isImap, providerName, t]);
 
   const handleSelectSignature = useCallback(
     (signatureEmail: string) => {
@@ -176,6 +179,12 @@ function SignatureDialog({
                 Set your email signature to include in all drafted messages. You
                 can load signatures from Gmail or enter manually.
               </Trans>
+            ) : isImap ? (
+              <Trans>
+                Set your email signature to include in all drafted messages. We
+                can extract it from recent sent emails or you can enter it
+                manually.
+              </Trans>
             ) : (
               <Trans>
                 Set your email signature to include in all drafted messages. For
@@ -195,6 +204,8 @@ function SignatureDialog({
             >
               {isFetching ? (
                 <Trans>Loading...</Trans>
+              ) : isImap ? (
+                <Trans>Load from sent emails</Trans>
               ) : (
                 <Trans>Load from {providerName}</Trans>
               )}

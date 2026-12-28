@@ -26,6 +26,7 @@ import {
   getUserFacingUnsubscribeLink,
 } from "@/utils/parse/unsubscribe";
 import type { ParsedMessage } from "@/utils/types";
+import { isImapProvider } from "@/utils/email/provider-types";
 import { createSearchParams } from "@/utils/url";
 
 /**
@@ -42,7 +43,7 @@ export function useUnsubscribeSender(
   message: Pick<ParsedMessage, "headers" | "threadId"> | null,
 ) {
   const { t } = useLingui();
-  const { emailAccountId } = useAccount();
+  const { emailAccountId, provider } = useAccount();
   const { hasUnsubscribeAccess, mutate: refetchPremium } = usePremium();
   const { PremiumModal, openModal } = usePremiumModal();
   const { queueArchiveSenders } = useArchiveSenderQueueActions(emailAccountId);
@@ -56,6 +57,9 @@ export function useUnsubscribeSender(
   const from = message?.headers.from ?? "";
   const senderEmail = extractEmailAddress(from);
   const senderName = extractNameFromEmail(from);
+  // Auto archive relies on a mail server filter, which IMAP does not offer.
+  const canManageAutoArchive =
+    Boolean(senderEmail) && !isImapProvider(provider);
   const senderStatsUrl = senderEmail
     ? `/api/user/stats/newsletters?${createSearchParams({
         types: [],
@@ -103,7 +107,11 @@ export function useUnsubscribeSender(
   );
 
   const onToggleAutoArchive = useCallback(async () => {
-    if (!senderEmail || isAutoArchiveStatusLoading || isUpdatingAutoArchive)
+    if (
+      !canManageAutoArchive ||
+      isAutoArchiveStatusLoading ||
+      isUpdatingAutoArchive
+    )
       return;
 
     if (!isAutoArchived && !hasUnsubscribeAccess) {
@@ -163,6 +171,7 @@ export function useUnsubscribeSender(
       .then(() => refetchPremium())
       .catch(captureException);
   }, [
+    canManageAutoArchive,
     canonicalSenderEmail,
     refetchSenderStats,
     emailAccountId,
@@ -272,7 +281,8 @@ export function useUnsubscribeSender(
         ? t`Sender blocked`
         : t`Block sender`,
     canUnsubscribe,
-    canManageAutoArchive: Boolean(senderEmail),
+    canManageAutoArchive,
+    canUnsubscribeOrBlock: canUnsubscribe || canManageAutoArchive,
     isAutoArchived,
     isAutoArchiveStatusLoading,
     isUpdatingAutoArchive,

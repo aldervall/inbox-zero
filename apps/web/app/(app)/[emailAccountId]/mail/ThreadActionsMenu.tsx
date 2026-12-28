@@ -92,6 +92,7 @@ export function ThreadActionsMenu({
   const {
     canUnsubscribe,
     canManageAutoArchive,
+    canUnsubscribeOrBlock,
     isUnsubscribeDisabled,
     unsubscribeLabel,
     isAutoArchived,
@@ -179,7 +180,7 @@ export function ThreadActionsMenu({
             {showActionShortcuts && <MenuShortcut id="markSpam" />}
           </DropdownMenuItem>
 
-          {canManageAutoArchive ? (
+          {canUnsubscribeOrBlock ? (
             <DropdownMenuItem
               disabled={isUnsubscribeDisabled}
               onSelect={onUnsubscribe}

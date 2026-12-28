@@ -16,6 +16,100 @@ import type { ParsedMessage } from "@/utils/types";
 vi.mock("server-only", () => ({}));
 
 describe("createEmailProviderMailboxSource", () => {
+  describe("with IMAP", () => {
+    const session = { accountId: "acc-1", generation: "g1" };
+    const signal = new AbortController().signal;
+    const createSource = (provider: Record<string, unknown>) =>
+      createEmailProviderMailboxSource({
+        accountId: "acc-1",
+        provider: {
+          name: "imap",
+          localMailSyncStrategy: "account-history",
+          ...provider,
+        } as unknown as EmailProvider,
+      });
+    const scope = { id: "primary", kind: "account", folderId: null } as const;
+
+    it("syncs the account as a whole from the mailbox revision", async () => {
+      const cursor = encodeMailboxSyncCursor({
+        version: 1,
+        provider: "imap",
+        revision: "42",
+      });
+      const source = createSource({
+        getMailboxSyncPage: vi.fn(async () => ({
+          cursor,
+          deletedMessageIds: [],
+          hasMore: false,
+          reset: false,
+          upsertedMessages: [],
+        })),
+      });
+      await expect(
+        source.describe({ session, signal } as never),
+      ).resolves.toMatchObject({
+        value: { strategy: "account_history" },
+      });
+      await expect(
+        source.beginBootstrap({
+          afterMs: 0,
+          scope,
+          session,
+          requestId: "r1",
+          signal,
+        } as never),
+      ).resolves.toMatchObject({
+        status: "ok",
+        value: { catchUpFrom: { streamId: "primary", checkpoint: cursor } },
+      });
+    });
+
+    it("retries the bootstrap instead of using a Gmail cursor when the revision is unreadable", async () => {
+      const source = createSource({
+        getMailboxSyncPage: vi.fn(async () => {
+          throw new Error("database unavailable");
+        }),
+        getMessagesWithPagination: vi.fn(async () => ({
+          messages: [{ ...searchMessage("m1"), historyId: "123" }],
+        })),
+      });
+      await expect(
+        source.beginBootstrap({ afterMs: 0, scope, session } as never),
+      ).resolves.toMatchObject({ status: "paused" });
+      await expect(
+        source.enumerate({
+          page: JSON.stringify({ scopeId: "primary" }),
+          session,
+          pageSize: 20,
+        } as never),
+      ).resolves.toMatchObject({ status: "paused" });
+    });
+
+    it("reports messages missing from the index without asking again", async () => {
+      const getMessage = vi.fn();
+      const source = createSource({
+        getMessagesBatch: vi.fn(async () => [searchMessage("m1")]),
+        getMessage,
+      });
+      await expect(
+        source.hydrate({
+          keys: ["m1", "gone"].map((messageId) => ({
+            accountId: "acc-1",
+            messageId,
+          })),
+          purpose: "metadata",
+          signal,
+        } as never),
+      ).resolves.toMatchObject({
+        status: "ok",
+        value: {
+          unresolved: [{ key: { messageId: "gone" }, reason: "not_found" }],
+        },
+      });
+      expect(getMessage).not.toHaveBeenCalled();
+    });
+  });
+
   it("continues provider search after the first page", async () => {
     const searchMessages = vi.fn(
       async ({ pageToken }: { pageToken?: string }) => ({

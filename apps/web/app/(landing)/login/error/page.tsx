@@ -38,6 +38,11 @@ const errorMessages: Record<string, { title: string; description: string }> = {
     title: "Email Already Linked",
     description: getEmailAlreadyLinkedDescription(),
   },
+  email_not_verified: {
+    title: "Email Not Verified",
+    description:
+      "Your identity provider has not confirmed that this email address is yours. Verify the address there, or ask your administrator, then sign in again.",
+  },
   account_not_linked: {
     title: "Sign-in Method Doesn't Match",
     description:

@@ -5,11 +5,12 @@ import { MutedText } from "@/components/Typography";
 import { auth } from "@/utils/auth";
 import { BRAND_NAME, getBrandTitle } from "@/utils/branding";
 import { getConnectMailboxNextPath } from "@/utils/connect-mailbox";
+import { isImapEnabled } from "@/utils/imap/config";
 import prisma from "@/utils/prisma";
 
 export const metadata: Metadata = {
   title: getBrandTitle("Connect Mailbox"),
-  description: `Connect a Google or Microsoft mailbox to continue to ${BRAND_NAME}.`,
+  description: `Connect a mailbox to continue to ${BRAND_NAME}.`,
   alternates: { canonical: "/connect-mailbox" },
 };
 
@@ -29,6 +30,8 @@ export default async function ConnectMailboxPage(props: {
 
   if (emailAccount) redirect(nextPath);
 
+  const imapEnabled = isImapEnabled();
+
   return (
     <div className="flex min-h-screen flex-col justify-center text-foreground">
       <div className="mx-auto flex w-full max-w-md flex-col gap-6 px-4">
@@ -37,14 +40,21 @@ export default async function ConnectMailboxPage(props: {
             Connect your mailbox
           </h1>
           <p className="mt-4 text-muted-foreground">
-            Connect Gmail or Outlook to start using {BRAND_NAME}.
+            {imapEnabled
+              ? `Connect Gmail, Outlook, or your mail server account to start using ${BRAND_NAME}.`
+              : `Connect Gmail or Outlook to start using ${BRAND_NAME}.`}
           </p>
         </div>
 
-        <AddAccount helperText="You can add more mailboxes later from Accounts." />
+        <AddAccount
+          helperText="You can add more mailboxes later from Accounts."
+          imapEnabled={imapEnabled}
+        />
 
         <MutedText className="text-center">
-          Google and Microsoft are used here only to connect your inbox data.
+          {imapEnabled
+            ? "Your sign-in details are used here only to connect your inbox data."
+            : "Google and Microsoft are used here only to connect your inbox data."}
         </MutedText>
       </div>
     </div>

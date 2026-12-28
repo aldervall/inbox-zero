@@ -73,6 +73,7 @@ export default async function AuthenticationPage(props: {
               enabledProviders={enabledProviders}
               useGoogleOauthEmulator={isGoogleOauthEmulationEnabled()}
               showReviewSignIn={showReviewSignIn}
+              oidcProviderName={env.OIDC_PROVIDER_NAME}
             />
           </Suspense>
         </div>

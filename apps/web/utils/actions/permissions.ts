@@ -11,6 +11,7 @@ import prisma from "@/utils/prisma";
 import { SafeError } from "@/utils/error";
 import {
   isGoogleProvider,
+  isImapProvider,
   isMicrosoftProvider,
 } from "@/utils/email/provider-types";
 import type { Logger } from "@/utils/logger";
@@ -20,6 +21,10 @@ export const checkPermissionsAction = actionClient
   .action(async ({ ctx: { emailAccountId, provider, logger } }) => {
     if (isMicrosoftProvider(provider)) {
       return checkOutlookPermissions({ emailAccountId, logger });
+    }
+
+    if (isImapProvider(provider)) {
+      return checkImapPermissions({ emailAccountId });
     }
 
     if (!isGoogleProvider(provider)) {
@@ -77,6 +82,10 @@ export const adminCheckPermissionsAction = adminActionClient
         return checkOutlookPermissions({ emailAccountId, logger });
       }
 
+      if (isImapProvider(emailAccount.account.provider)) {
+        return checkImapPermissions({ emailAccountId });
+      }
+
       if (!isGoogleProvider(emailAccount.account.provider)) {
         throw new SafeError("Unsupported provider");
       }
@@ -118,6 +127,25 @@ async function checkOutlookPermissions({
     }
     return { hasAllPermissions: false, hasRefreshToken: false };
   }
+}
+
+// A password grants full access, so the only thing that can be missing is a
+// password the mail server still accepts.
+async function checkImapPermissions({
+  emailAccountId,
+}: {
+  emailAccountId: string;
+}) {
+  const emailAccount = await prisma.emailAccount.findUnique({
+    where: { id: emailAccountId },
+    select: {
+      account: { select: { disconnectedAt: true, refresh_token: true } },
+    },
+  });
+  const isConnected =
+    !!emailAccount?.account.refresh_token &&
+    !emailAccount.account.disconnectedAt;
+  return { hasAllPermissions: isConnected, hasRefreshToken: isConnected };
 }
 
 function isMissingRefreshTokenError(error: unknown) {

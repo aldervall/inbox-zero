@@ -12,6 +12,8 @@ const previewPolicy = "../../apps/web/utils/mail-engine/preview-policy.ts";
 const tabSessionPolicy =
   "../../apps/web/utils/mail-engine/tab-session-policy.ts";
 const mailUiPolicy = "../../apps/web/utils/mail-engine/mail-ui-policy.ts";
+const imapProcessingPolicy =
+  "../../apps/web/utils/imap/processing-policy.ts";
 const cases = [];
 for (const inbox of [false, true]) {
   for (const archived of [false, true]) {
@@ -65,6 +67,7 @@ const models = {
   optimisticArchive: 7,
   readerAdvance: 17,
   listSelectionFocus: 8,
+  imapProcessing: 3866,
 };
 const files = (await readdir(import.meta.dirname)).filter((file) =>
   file.endsWith(".tla.ts"),
@@ -216,6 +219,20 @@ try {
       "focusAndAnchorStable",
       mailUiPolicy,
       "listSelectionFocus",
+    ],
+    imapProcessingLease: [
+      "now < attempt.until",
+      "false",
+      "processOnce",
+      imapProcessingPolicy,
+      "imapProcessing",
+    ],
+    imapProcessingLimit: [
+      "attempt.number > RETRY_DELAYS_MS.length",
+      "false",
+      "boundedAttempts",
+      imapProcessingPolicy,
+      "imapProcessing",
     ],
   };
   for (const [

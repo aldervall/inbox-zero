@@ -48,7 +48,7 @@ import {
   type BulkActionType,
   getActionLabels,
 } from "@/app/(app)/[emailAccountId]/bulk-archive/BulkArchiveSettingsModal";
-import { getEmailUrl } from "@/utils/url";
+import { getThreadLink } from "@/utils/mailbox-links";
 import type { CategoryWithRules } from "@/utils/category.server";
 import { useAccount } from "@/providers/EmailAccountProvider";
 import { getCategoryStyle } from "@/components/bulk-archive/categoryIcons";
@@ -878,7 +878,7 @@ function ExpandedEmails({
   sender: string;
   userEmail: string;
 }) {
-  const { provider } = useAccount();
+  const { emailAccountId, provider } = useAccount();
 
   const { data, isLoading, error } = useThreads({
     fromEmail: sender,
@@ -927,7 +927,11 @@ function ExpandedEmails({
                 <div className="h-px w-4 bg-border" />
               </div>
               <Link
-                href={getEmailUrl(thread.id, userEmail, provider)}
+                href={getThreadLink(thread.id, {
+                  emailAccountId,
+                  userEmail,
+                  provider,
+                })}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mr-2 flex flex-1 items-center gap-3 rounded-md px-2 py-2 transition-colors hover:bg-muted/50"

@@ -1,6 +1,6 @@
 import { env } from "@/env";
 import { ActionType } from "@/generated/prisma/enums";
-import { isMicrosoftProvider } from "@/utils/email/provider-types";
+import { hasMailFolders } from "@/utils/email-folders";
 
 export function getAvailableActionsForRuleEditor({
   provider,
@@ -13,7 +13,7 @@ export function getAvailableActionsForRuleEditor({
     existingActionTypes.includes(actionType);
 
   const supportsMoveFolder =
-    isMicrosoftProvider(provider) ||
+    hasMailFolders(provider) ||
     includesExistingActionType(ActionType.MOVE_FOLDER);
   // The rule editor exposes a single "Draft reply" option for both persisted
   // draft action variants, so the UI only needs the normalized DRAFT_EMAIL type.

@@ -63,6 +63,11 @@ import {
 } from "@/utils/analytics/auth-funnel.server";
 
 import {
+  assertOidcEmailVerified,
+  getOidcConfig,
+  oidcCodeFlowOnlyPlugin,
+} from "@/utils/auth/oidc";
+import {
   emailOtpPlugin,
   emailOtpBeforeHook,
   emailOtpAfterHook,
@@ -211,6 +216,7 @@ const genericOauthConfig: GenericOAuthConfig[] = [
         },
       ]
     : []),
+  ...getOidcConfig(),
 ];
 const genericOauthPlugin =
   genericOauthConfig.length > 0
@@ -282,6 +288,7 @@ export const betterAuthConfig = betterAuth({
     }),
     ...(env.SCIM_CREDENTIAL_HASH_SECRET ? [scim(getScimOptions())] : []),
     ...(genericOauthPlugin ? [genericOauthPlugin] : []),
+    oidcCodeFlowOnlyPlugin,
     ...(mobileAuthOrigins.length > 0 ? [nativeAuthPlugin()] : []),
     // OAuth proxy for preview deployments (Google doesn't allow wildcard redirect URIs)
     ...(env.OAUTH_PROXY_URL || env.IS_OAUTH_PROXY_SERVER
@@ -359,7 +366,8 @@ export const betterAuthConfig = betterAuth({
     },
     user: {
       create: {
-        before: async (user) => {
+        before: async (user, context) => {
+          assertOidcEmailVerified(user, context);
           if (!isAllowedAuthSignupEmail(user.email)) {
             logger.warn("Blocked auth sign-up outside configured allowlist", {
               emailDomain: user.email.split("@")[1]?.toLowerCase(),
@@ -940,7 +948,7 @@ export const auth = async (
   }
 };
 
-async function autoJoinOrganization(emailAccountId: string) {
+export async function autoJoinOrganization(emailAccountId: string) {
   const orgs = await prisma.organization.findMany({
     select: { id: true },
     take: 2,

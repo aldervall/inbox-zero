@@ -20,7 +20,6 @@ import { useAccount } from "@/providers/EmailAccountProvider";
 import { cn } from "@/utils";
 import { getAccountLinkingUrl } from "@/utils/account-linking";
 import { formatRecipientNames, splitRecipientList } from "@/utils/email";
-import { isMicrosoftProvider } from "@/utils/email/provider-types";
 import type { SendAsAddress } from "@/utils/email/send-as";
 import { redirectToSafeUrl } from "@/utils/redirect";
 import { ComposeContactRecipientField } from "./ComposeContactRecipientField";
@@ -92,10 +91,7 @@ export function ComposeHeaderFields({
     setIsReconnectingContacts(true);
 
     try {
-      const oauthProvider = isMicrosoftProvider(accountProvider)
-        ? "microsoft"
-        : "google";
-      const url = await getAccountLinkingUrl(oauthProvider, {
+      const url = await getAccountLinkingUrl(accountProvider, {
         reconnectEmailAccountId: selectedEmailAccountId,
       });
       redirectToSafeUrl(url, { allowExternal: true });

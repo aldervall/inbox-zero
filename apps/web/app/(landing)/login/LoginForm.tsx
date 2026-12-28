@@ -1,5 +1,6 @@
 "use client";
 
+import { KeyRoundIcon, MailIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -31,31 +32,41 @@ export function LoginForm({
   useGoogleOauthEmulator,
   otherOptions = false,
   showReviewSignIn = false,
+  oidcProviderName = "SSO",
 }: {
   enabledProviders: readonly LoginProvider[];
   useGoogleOauthEmulator: boolean;
   otherOptions?: boolean;
   showReviewSignIn?: boolean;
+  oidcProviderName?: string;
 }) {
   const posthog = usePostHog();
   const searchParams = useSearchParams();
   const next = searchParams?.get("next");
   const { callbackURL, errorCallbackURL } = getAuthCallbackUrls(next);
-  const appleCallbackURL = buildConnectMailboxUrl(callbackURL);
+  // These only say who the person is, so they may still need a mailbox.
+  const identityOnlyCallbackURL = buildConnectMailboxUrl(callbackURL);
   const showOtherOptions =
     otherOptions ||
     !enabledProviders.some(
-      (provider) => provider === "google" || provider === "microsoft",
+      (provider) =>
+        provider === "google" ||
+        provider === "microsoft" ||
+        provider === "imap" ||
+        provider === "oidc",
     );
   const showAppleLogin = showOtherOptions && enabledProviders.includes("apple");
   const showGoogleLogin = !otherOptions && enabledProviders.includes("google");
   const showMicrosoftLogin =
     !otherOptions && enabledProviders.includes("microsoft");
+  const showMailboxLogin = !otherOptions && enabledProviders.includes("imap");
+  const showOidcLogin = !otherOptions && enabledProviders.includes("oidc");
   const showSsoLogin = showOtherOptions && enabledProviders.includes("sso");
 
   const [loadingApple, setLoadingApple] = useState(false);
   const [loadingGoogle, setLoadingGoogle] = useState(false);
   const [loadingMicrosoft, setLoadingMicrosoft] = useState(false);
+  const [loadingOidc, setLoadingOidc] = useState(false);
 
   const handleGoogleSignIn = async () => {
     setLoadingGoogle(true);
@@ -145,6 +156,42 @@ export function LoginForm({
         </Button>
       ) : null}
 
+      {showOidcLogin ? (
+        <Button
+          size="2xl"
+          loading={loadingOidc}
+          onClick={() =>
+            handleSocialSignIn({
+              provider: "oidc",
+              providerName: oidcProviderName,
+              callbackURL: identityOnlyCallbackURL,
+              errorCallbackURL,
+              setLoading: setLoadingOidc,
+              posthog,
+            })
+          }
+        >
+          <span className="flex items-center justify-center">
+            <KeyRoundIcon className="size-6" />
+            <span className="ml-2">Sign in with {oidcProviderName}</span>
+          </span>
+        </Button>
+      ) : null}
+
+      {showMailboxLogin ? (
+        <Button
+          size="2xl"
+          link={{
+            href: buildRedirectUrl("/login/mailbox", { next: callbackURL }),
+          }}
+        >
+          <span className="flex items-center justify-center">
+            <MailIcon className="size-6" />
+            <span className="ml-2">Sign in with email and password</span>
+          </span>
+        </Button>
+      ) : null}
+
       {showAppleLogin ? (
         <UIButton
           variant="outline"
@@ -154,7 +201,7 @@ export function LoginForm({
             handleSocialSignIn({
               provider: "apple",
               providerName: "Apple",
-              callbackURL: appleCallbackURL,
+              callbackURL: identityOnlyCallbackURL,
               errorCallbackURL,
               setLoading: setLoadingApple,
               posthog,
@@ -243,8 +290,8 @@ async function handleSocialSignIn({
   setLoading,
   posthog,
 }: {
-  provider: "apple" | "google" | "microsoft";
-  providerName: "Apple" | "Google" | "Microsoft";
+  provider: DesktopAuthProvider | "oidc";
+  providerName: string;
   callbackURL: string;
   errorCallbackURL: string;
   setLoading: (loading: boolean) => void;
@@ -253,7 +300,10 @@ async function handleSocialSignIn({
   setLoading(true);
   trackAuthStarted(posthog, provider);
   try {
-    if (await startDesktopAuthIfAvailable(provider, callbackURL)) {
+    if (
+      provider !== "oidc" &&
+      (await startDesktopAuthIfAvailable(provider, callbackURL))
+    ) {
       return;
     }
     await signIn.social({

@@ -1,7 +1,45 @@
 ---
 title: 'Enterprise SSO and SCIM'
-description: 'Configure SAML SSO and SCIM user provisioning for organization deployments.'
+description: 'Configure OpenID Connect login, SAML SSO and SCIM user provisioning.'
 ---
+
+There are two ways to use your own identity provider:
+
+- [OpenID Connect login](#openid-connect-login): one provider for the whole deployment, set with environment variables. Works with Authentik, Authelia, Keycloak, Pocket ID and other OpenID Connect providers.
+- [SAML SSO and SCIM](#saml-sso-and-scim): per organization, set on the admin page.
+
+## OpenID Connect Login
+
+1. Create a confidential client (sometimes called a web application) at your provider with this redirect URI:
+
+```txt
+https://your-domain.com/api/auth/callback/oidc
+```
+
+2. Set these variables and restart Inbox Zero:
+
+| Variable | Required | Description | Default |
+| -------- | -------- | ----------- | ------- |
+| `OIDC_ISSUER_URL` | Yes | Issuer URL, exactly as in the `issuer` field of the provider's `/.well-known/openid-configuration`. Must use HTTPS. | |
+| `OIDC_CLIENT_ID` | Yes | Client ID | |
+| `OIDC_CLIENT_SECRET` | Yes | Client secret | |
+| `OIDC_PROVIDER_NAME` | No | Name on the sign-in button | `SSO` |
+| `OIDC_SCOPES` | No | Requested scopes, separated by spaces | `openid profile email` |
+| `IMAP_LOGIN_ENABLED` | No | Set to `false` to refuse sign-in with a mailbox password. Signed-in users can still connect a mailbox with its password. | `true` |
+
+The provider must:
+
+- return an ID token signed with a key from its JWKS, containing the `nonce` from the request
+- accept the authorization code flow with PKCE (S256), and the client secret in the `Authorization` header (`client_secret_basic`)
+- make `email` and `email_verified` available, in the ID token or from its userinfo endpoint
+
+If `email_verified` is not `true`, new people cannot sign up and existing accounts are not linked. Some providers send `false` until you verify the address or change a setting there.
+
+This login only establishes who someone is. The first time, they are asked to connect a mailbox. Someone who already has an account with the same verified email address gets that account. After that, people are recognized by the provider's permanent user ID, so a changed email address does not matter.
+
+`AUTH_ALLOWED_EMAILS` and `AUTH_ALLOWED_EMAIL_DOMAINS` also apply to new people who sign up this way. Signing out of Inbox Zero does not sign you out of the identity provider.
+
+## SAML SSO and SCIM
 
 Inbox Zero supports SAML SSO and SCIM user provisioning for organization deployments.
 
@@ -9,14 +47,14 @@ Inbox Zero supports SAML SSO and SCIM user provisioning for organization deploym
   If you use the hosted Inbox Zero cloud platform, contact sales to enable SSO or SCIM for your organization. If you self-host Inbox Zero, an app admin configures SSO from the admin page; SCIM credentials are managed in the same admin page.
 </Info>
 
-## When to Use This
+### When to Use This
 
 Use SSO and SCIM when your organization wants to manage Inbox Zero access through an identity provider such as Okta, Microsoft Entra ID, or Google Workspace.
 
 - **SSO** lets users sign in with your identity provider instead of a personal login flow.
 - **SCIM** lets your identity provider provision, update, and deprovision users.
 
-## Prerequisites
+### Prerequisites
 
 - A deployed Inbox Zero instance with a stable `NEXT_PUBLIC_BASE_URL`.
 - An admin user listed in `ADMINS`.
@@ -24,7 +62,7 @@ Use SSO and SCIM when your organization wants to manage Inbox Zero access throug
 - The organization domain users will sign in with.
 - `SSO_LOGIN_ENABLED=true` if you want to show and allow SSO login.
 
-## Configure SSO
+### Configure SSO
 
 1. Sign in as an app admin.
 2. Open `/admin`.
@@ -41,7 +79,7 @@ https://your-domain.com/api/auth/sso/saml2/sp/acs/{providerId}
 
 Users sign in through `/login/sso` using their email and the organization slug (a slugified form of the organization name you registered).
 
-## Configure SCIM
+### Configure SCIM
 
 SCIM requires a registered organization SSO provider and a separate `SCIM_CREDENTIAL_HASH_SECRET` (generate it with `openssl rand -hex 32`). Keep this secret stable. Open `/admin` → **SCIM provisioning**, enter the registered SSO provider ID and expiry, and select **Create SCIM connection**. Save the displayed token, connection ID, and credential ID securely. Use **Revoke a credential** in the same section to revoke it. Configure your identity provider with:
 
@@ -53,6 +91,6 @@ SCIM requires a registered organization SSO provider and a separate `SCIM_CREDEN
 
 Keep the SCIM token secret. Revoke it if exposed. Existing identities require reviewed `ScimIdentityLink` records keyed by connection ID and immutable external ID; email addresses never authorize account linking. Deprovisioning disables new logins and removes stored sessions. Existing session cookies may remain usable for up to the configured cookie-cache expiry (currently five minutes). SCIM does not grant application organization roles automatically. See the [1.7 cutover checklist](https://github.com/elie222/inbox-zero/blob/main/docs/better-auth-1.7-upgrade.md) for legacy deployments.
 
-## Managed Setup
+### Managed Setup
 
 Hosted cloud organizations, or self-hosted deployments that want help configuring enterprise access, can contact sales from the pricing page.

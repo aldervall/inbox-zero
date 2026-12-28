@@ -43,6 +43,19 @@ describe("getAvailableActionsForRuleEditor", () => {
     expect(actions).toContain(ActionType.MOVE_FOLDER);
   });
 
+  it.each([
+    ["imap", true],
+    ["microsoft", true],
+    ["google", false],
+  ])("offers folders on %s: %s", (provider, offered) => {
+    const actions = getAvailableActionsForRuleEditor({
+      provider,
+      existingActionTypes: [],
+    });
+
+    expect(actions.includes(ActionType.MOVE_FOLDER)).toBe(offered);
+  });
+
   it("keeps only persisted send actions when email sending is disabled", () => {
     mockEnv.emailSendEnabled = false;
 

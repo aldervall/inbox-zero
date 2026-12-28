@@ -120,6 +120,30 @@ const parsedEnv = createEnv({
       optionalEnvValue,
       z.coerce.number().int().positive().max(65_535).default(465),
     ),
+    // Set to false to require another sign-in method. Signed-in users can still
+    // connect mailboxes.
+    IMAP_LOGIN_ENABLED: booleanString.optional().default(true),
+    OIDC_ISSUER_URL: z.preprocess(
+      optionalEnvValue,
+      // Tokens and the client secret travel to this server.
+      z
+        .url()
+        .regex(
+          /^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)(:|\/|$))/i,
+          "Must use https",
+        )
+        .optional(),
+    ),
+    OIDC_CLIENT_ID: z.preprocess(optionalEnvValue, z.string().optional()),
+    OIDC_CLIENT_SECRET: z.preprocess(optionalEnvValue, z.string().optional()),
+    OIDC_PROVIDER_NAME: z.preprocess(
+      optionalEnvValue,
+      z.string().default("SSO"),
+    ),
+    OIDC_SCOPES: z.preprocess(
+      optionalEnvValue,
+      z.string().default("openid profile email"),
+    ),
     EMAIL_ENCRYPT_SECRET: z.string(),
     EMAIL_ENCRYPT_SALT: z.string(),
 

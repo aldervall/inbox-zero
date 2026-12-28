@@ -34,7 +34,7 @@ import { ArchiveProgress } from "@/app/(app)/[emailAccountId]/bulk-unsubscribe/A
 import { useAccount } from "@/providers/EmailAccountProvider";
 import { useThreads } from "@/hooks/useThreads";
 import { formatShortDate } from "@/utils/date";
-import { getEmailUrl } from "@/utils/url";
+import { getThreadLink } from "@/utils/mailbox-links";
 import {
   getArchiveCandidates,
   type ConfidenceLevel,
@@ -607,7 +607,7 @@ function ExpandedEmails({
   sender: string;
   userEmail: string;
 }) {
-  const { provider } = useAccount();
+  const { emailAccountId, provider } = useAccount();
 
   const { data, isLoading, error } = useThreads({
     fromEmail: sender,
@@ -656,7 +656,11 @@ function ExpandedEmails({
                 <div className="h-px w-4 bg-border" />
               </div>
               <Link
-                href={getEmailUrl(thread.id, userEmail, provider)}
+                href={getThreadLink(thread.id, {
+                  emailAccountId,
+                  userEmail,
+                  provider,
+                })}
                 target="_blank"
                 className="mr-2 flex flex-1 items-center gap-3 rounded-md px-2 py-2 transition-colors hover:bg-muted/50"
               >

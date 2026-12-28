@@ -46,10 +46,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ContinueButton } from "@/app/(app)/[emailAccountId]/onboarding/ContinueButton";
 import { cn } from "@/utils";
 import { TooltipExplanation } from "@/components/TooltipExplanation";
-import {
-  isGoogleProvider,
-  isMicrosoftProvider,
-} from "@/utils/email/provider-types";
+import { hasMailFolders } from "@/utils/email-folders";
+import { isMicrosoftProvider } from "@/utils/email/provider-types";
 import { MutedText } from "@/components/Typography";
 
 // copy paste of old file
@@ -278,10 +276,12 @@ function CategoryCard({
             </SelectTrigger>
             <SelectContent>
               {isMicrosoftProvider(provider) && (
+                <SelectItem value="label">
+                  <Trans>Categorise</Trans>
+                </SelectItem>
+              )}
+              {hasMailFolders(provider) && (
                 <>
-                  <SelectItem value="label">
-                    <Trans>Categorise</Trans>
-                  </SelectItem>
                   <SelectItem value="move_folder">
                     <Trans>Move to folder</Trans>
                   </SelectItem>
@@ -290,7 +290,7 @@ function CategoryCard({
                   </SelectItem> */}
                 </>
               )}
-              {isGoogleProvider(provider) && (
+              {!isMicrosoftProvider(provider) && (
                 <>
                   <SelectItem value="label">
                     <Trans>Label</Trans>
