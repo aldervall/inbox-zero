@@ -154,6 +154,7 @@
     "@vercel/queue": "0.11.0",
     "@vercel/speed-insights": "2.1.0",
     "ai": "7.1.8",
+    "ai-sdk-provider-claude-code": "4.7.0",
     "better-auth": "1.7.30",
     "braintrust": "3.43.0",
     "bullmq": "6.7.2",
