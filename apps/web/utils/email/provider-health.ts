@@ -5,6 +5,7 @@ import {
   isInvalidGrantError,
   isOutlookMailboxUnavailableError,
 } from "@/utils/error";
+import type { EmailProvider } from "@/utils/email/types";
 import type { Logger } from "@/utils/logger";
 import {
   claimProviderIssueCleanupInRedis,
@@ -31,7 +32,7 @@ export async function recordEmailAccountProviderIssue({
   failedAccessToken,
 }: {
   emailAccountId: string;
-  provider: "google" | "microsoft";
+  provider: EmailProvider["name"];
   error: unknown;
   logger: Logger;
   operation: string;
@@ -91,7 +92,7 @@ export function classifyEmailAccountProviderIssue({
   provider,
 }: {
   error: unknown;
-  provider: "google" | "microsoft";
+  provider: EmailProvider["name"];
 }): ProviderIssue | null {
   const message = getErrorMessage(error);
 
@@ -134,7 +135,7 @@ async function claimProviderIssueCleanup({
   logger,
 }: {
   emailAccountId: string;
-  provider: "google" | "microsoft";
+  provider: EmailProvider["name"];
   operation: string;
   reason: ProviderIssueReason;
   logger: Logger;

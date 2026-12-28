@@ -37,6 +37,14 @@
         "EMAIL_ENCRYPT_SECRET",
         "EMAIL_ENCRYPT_SALT",
 
+        "IMAP_HOST",
+
+        "IMAP_PORT",
+
+        "SMTP_HOST",
+
+        "SMTP_PORT",
+
         "MICROSOFT_CLIENT_ID",
         "MICROSOFT_CLIENT_SECRET",
         "MICROSOFT_BASE_URL",

@@ -2,9 +2,11 @@ import type { gmail_v1 } from "@googleapis/gmail";
 import {
   type EmailAccountTokens,
   getGmailClientForEmail,
+  getImapAccountForEmail,
   getOutlookClientForEmail,
 } from "@/utils/email-account-client";
 import { GmailProvider } from "@/utils/email/google";
+import { ImapProvider } from "@/utils/email/imap";
 import { OutlookProvider } from "@/utils/email/microsoft";
 import type { EmailProvider } from "@/utils/email/types";
 import {
@@ -57,6 +59,14 @@ export async function createEmailProvider({
       );
     }
 
+    if (rateLimitProvider === "imap") {
+      const account = await getImapAccountForEmail({ emailAccountId });
+      return withProviderFailureLogging(
+        new ImapProvider({ ...account, emailAccountId, logger }),
+        { emailAccountId, provider: rateLimitProvider, logger },
+      );
+    }
+
     const client = await getOutlookClientForEmail({
       emailAccountId,
       logger,
@@ -103,7 +113,7 @@ function withProviderFailureLogging(
     logger,
   }: {
     emailAccountId: string;
-    provider: "google" | "microsoft";
+    provider: EmailProvider["name"];
     logger: Logger;
   },
 ): EmailProvider {
@@ -175,7 +185,7 @@ async function logProviderOperationFailure({
 }: {
   error: unknown;
   emailAccountId: string;
-  provider: "google" | "microsoft";
+  provider: EmailProvider["name"];
   logger: Logger;
   operation: string;
   failedAccessToken?: string;
@@ -230,7 +240,7 @@ async function recordProviderIssueSafely({
 type ProviderOperationFailureLogInput = {
   error: unknown;
   emailAccountId: string;
-  provider: "google" | "microsoft";
+  provider: EmailProvider["name"];
   logger: Logger;
   operation: string;
   failedAccessToken?: string;

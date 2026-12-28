@@ -7,6 +7,8 @@ import {
   getAccessTokenFromClient as getOutlookAccessToken,
   getOutlookClientWithRefresh,
 } from "@/utils/outlook/client";
+import { getMailServerSettings } from "@/utils/imap/config";
+import { ImapAuthenticationError } from "@/utils/imap/client";
 import type { Logger } from "@/utils/logger";
 
 export type EmailAccountTokens = {
@@ -117,6 +119,34 @@ export async function getOutlookClientForEmailId({
     logger,
   });
   return outlook;
+}
+
+export async function getImapAccountForEmail({
+  emailAccountId,
+}: {
+  emailAccountId: string;
+}) {
+  const emailAccount = await prisma.emailAccount.findUnique({
+    where: { id: emailAccountId },
+    select: {
+      email: true,
+      account: { select: { access_token: true, refresh_token: true } },
+    },
+  });
+  const { access_token: accessToken, refresh_token: password } =
+    emailAccount?.account ?? {};
+  // Disconnecting the account clears both.
+  if (!emailAccount || !accessToken || !password) {
+    throw new ImapAuthenticationError();
+  }
+  return {
+    email: emailAccount.email,
+    accessToken,
+    settings: getMailServerSettings({
+      username: emailAccount.email,
+      password,
+    }),
+  };
 }
 
 async function getTokens({ emailAccountId }: { emailAccountId: string }) {

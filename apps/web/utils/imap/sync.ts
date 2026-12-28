@@ -262,9 +262,24 @@ async function reconcileFolder(
   return [...server.keys()];
 }
 
+/** Indexes messages this app just added to a folder. */
+export async function indexUids(
+  client: ImapFlow,
+  mailboxId: string,
+  folder: { id: string; path: string },
+  uids: number[],
+) {
+  const messages = await fetchMessages(
+    client,
+    { folderId: folder.id, path: folder.path },
+    uids,
+  );
+  await storeMessages(mailboxId, messages);
+}
+
 async function fetchMessages(
   client: ImapFlow,
-  scan: FolderScan,
+  scan: Pick<FolderScan, "folderId" | "path">,
   uids: number[],
 ): Promise<ImportedMessage[]> {
   const lock = await client.getMailboxLock(scan.path, { readOnly: true });

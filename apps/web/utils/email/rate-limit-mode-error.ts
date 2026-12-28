@@ -19,6 +19,11 @@ const EMAIL_PROVIDER_RATE_LIMIT_METADATA = {
     messageProviderLabel: "Microsoft",
     bannerProviderLabel: "Microsoft Outlook",
   },
+  imap: {
+    apiErrorType: "Mail Server Rate Limit",
+    messageProviderLabel: "Your mail server",
+    bannerProviderLabel: "your mail server",
+  },
 } satisfies Record<
   EmailProviderRateLimitProvider,
   EmailProviderRateLimitMetadata
@@ -48,7 +53,13 @@ export class ProviderRateLimitModeError extends Error {
 export function toRateLimitProvider(
   provider: string | null | undefined,
 ): EmailProviderRateLimitProvider | null {
-  if (provider === "google" || provider === "microsoft") return provider;
+  if (
+    provider === "google" ||
+    provider === "microsoft" ||
+    provider === "imap"
+  ) {
+    return provider;
+  }
   return null;
 }
 

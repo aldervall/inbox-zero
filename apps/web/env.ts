@@ -108,6 +108,18 @@ const parsedEnv = createEnv({
           .map((entry) => entry.trim())
           .filter(Boolean),
       ),
+    // One mail server for the whole deployment. It must come from the operator:
+    // a user-supplied server could vouch for any address at sign in.
+    IMAP_HOST: z.preprocess(optionalEnvValue, z.string().optional()),
+    IMAP_PORT: z.preprocess(
+      optionalEnvValue,
+      z.coerce.number().int().positive().max(65_535).default(993),
+    ),
+    SMTP_HOST: z.preprocess(optionalEnvValue, z.string().optional()),
+    SMTP_PORT: z.preprocess(
+      optionalEnvValue,
+      z.coerce.number().int().positive().max(65_535).default(465),
+    ),
     EMAIL_ENCRYPT_SECRET: z.string(),
     EMAIL_ENCRYPT_SALT: z.string(),
 
