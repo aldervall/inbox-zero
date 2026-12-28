@@ -47,7 +47,10 @@ import { ContinueButton } from "@/app/(app)/[emailAccountId]/onboarding/Continue
 import { cn } from "@/utils";
 import { TooltipExplanation } from "@/components/TooltipExplanation";
 import { hasMailFolders } from "@/utils/email-folders";
-import { isMicrosoftProvider } from "@/utils/email/provider-types";
+import {
+  isImapProvider,
+  isMicrosoftProvider,
+} from "@/utils/email/provider-types";
 import { MutedText } from "@/components/Typography";
 
 // copy paste of old file
@@ -134,7 +137,11 @@ export function CategoriesSetup({
   return (
     <div>
       <SectionHeader>
-        <Trans>BASIC LABELS</Trans>
+        {isImapProvider(provider) ? (
+          <Trans>KINDS OF EMAIL</Trans>
+        ) : (
+          <Trans>BASIC LABELS</Trans>
+        )}
       </SectionHeader>
 
       <div className="grid grid-cols-1 gap-2">

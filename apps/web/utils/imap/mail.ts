@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { Readable } from "node:stream";
 import type { ParsedMail } from "mailparser";
 import nodemailer from "nodemailer";
 import type Mail from "nodemailer/lib/mailer";
@@ -16,6 +17,18 @@ import {
 } from "@/utils/mail";
 
 const IMPLICIT_TLS_PORT = 465;
+const REFUSAL_CODES = new Set(["EAUTH", "EENVELOPE", "EMESSAGE"]);
+
+/** The connection broke while sending, so the mail may or may not be out. */
+export class UncertainDeliveryError extends SafeError {
+  constructor(options: { cause: unknown }) {
+    super(
+      "The mail server did not confirm that it accepted this email. Check with the recipient before sending it again.",
+    );
+    this.name = "UncertainDeliveryError";
+    this.cause = options.cause;
+  }
+}
 
 export type SmtpSettings = {
   host: string;
@@ -100,6 +113,10 @@ export function toMailAttachments(mail: ParsedMail): Mail.Attachment[] {
   }));
 }
 
+/**
+ * Resolves once the server accepted the mail for at least one recipient, with
+ * the number of recipients it refused.
+ */
 export async function sendRawMail(
   settings: SmtpSettings,
   raw: Buffer,
@@ -127,15 +144,28 @@ export async function sendRawMail(
     greetingTimeout: 15_000,
     socketTimeout: 60_000,
   });
+  let isTransmitting = false;
+  // Only read once the server is ready for the message itself.
+  const message = Readable.from(
+    (function* () {
+      isTransmitting = true;
+      yield withoutBcc(raw);
+    })(),
+  );
   try {
-    await transport.sendMail({
+    const { rejected } = await transport.sendMail({
       envelope: {
         from: extractEmailAddress(recipients.from),
         to: [...new Set(to.map((address) => address.toLowerCase()))],
       },
-      raw: withoutBcc(raw),
+      raw: message,
     });
+    return { rejectedRecipients: rejected?.length ?? 0 };
+  } catch (error) {
+    if (!isTransmitting || isRefusal(error)) throw error;
+    throw new UncertainDeliveryError({ cause: error });
   } finally {
+    message.destroy();
     transport.close();
   }
 }
@@ -149,6 +179,15 @@ export function withoutBcc(raw: Buffer): Buffer {
     .toString("latin1")
     .replace(/^bcc:.*\r\n(?:[ \t].*\r\n)*/gim, "");
   return Buffer.concat([Buffer.from(headers, "latin1"), raw.subarray(end + 2)]);
+}
+
+function isRefusal(error: unknown) {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    REFUSAL_CODES.has(String(error.code))
+  );
 }
 
 function htmlToText(html: string) {

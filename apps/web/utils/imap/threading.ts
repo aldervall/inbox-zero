@@ -1,9 +1,20 @@
 import { createHash } from "node:crypto";
 
-const MESSAGE_ID_PATTERN = /<[^<>\s]+>/g;
+// Without NUL characters, which Postgres rejects.
+const MESSAGE_ID_PATTERN = /<[^<>\s\0]+>/g;
+// The sender chooses these. Longer ones do not fit in the database index.
+const MAX_ID_LENGTH = 500;
+const MAX_IDS = 100;
 
 export function parseMessageIds(value: string | null | undefined): string[] {
-  return [...new Set(value?.match(MESSAGE_ID_PATTERN) ?? [])];
+  const ids = [...new Set(value?.match(MESSAGE_ID_PATTERN) ?? [])];
+  // The first names the thread, and the last are the closest ancestors.
+  const kept = ids.length > MAX_IDS ? [ids[0], ...ids.slice(1 - MAX_IDS)] : ids;
+  return kept.map((id) =>
+    id.length > MAX_ID_LENGTH
+      ? `<${createHash("sha256").update(id).digest("hex")}>`
+      : id,
+  );
 }
 
 /**

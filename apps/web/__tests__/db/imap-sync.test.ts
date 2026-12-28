@@ -5,6 +5,7 @@ import {
   type ImapSettings,
   withImapConnection,
 } from "@/utils/imap/client";
+import { ImapMailboxClient } from "@/utils/imap/mailbox";
 import { syncImapMailbox } from "@/utils/imap/sync";
 import { createScopedLogger } from "@/utils/logger";
 import prisma from "@/utils/prisma";
@@ -170,6 +171,77 @@ describe.skipIf(!process.env.RUN_DB_TESTS || !port)("IMAP mailbox sync", () => {
     expect(new Set(rows.map((row) => row.revision)).size).toBe(256);
     expect(await revision()).toBe(BigInt(256));
   }, 30_000);
+
+  it("keeps syncing past a message with a hostile Message-ID", async () => {
+    await append("INBOX", { id: "x".repeat(6000) });
+    await append("INBOX", { id: "ok" });
+    await sync();
+
+    const rows = await messages();
+    expect(rows).toHaveLength(2);
+    expect(rows[0].rfc822MessageId?.length).toBeLessThan(100);
+  });
+
+  it("does not index mail that another program marked deleted", async () => {
+    await append("INBOX", { id: "gone", flags: ["\\Deleted"] });
+    await append("INBOX", { id: "kept" });
+    await sync();
+
+    const rows = await messages();
+    expect(rows.map((row) => row.rfc822MessageId)).toEqual([
+      "<kept@example.org>",
+    ]);
+  });
+
+  it("does not touch mail in a folder that was recreated since the sync", async () => {
+    await client.mailboxCreate("Work");
+    await append("Work", { id: "old" });
+    await sync();
+    const [old] = await messages();
+    await client.mailboxDelete("Work");
+    // The numbering is based on the time in seconds.
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+    await client.mailboxCreate("Work");
+    await append("Work", { id: "new" });
+
+    const mailbox = new ImapMailboxClient(mailboxId, {
+      imap: settings,
+      smtp: { host: "", port: 465, username: "", password: "" },
+    });
+    await expect(mailbox.remove(old)).rejects.toThrow(/folder changed/);
+    await expect(mailbox.setFlag([old], "seen", true)).rejects.toThrow(
+      /folder changed/,
+    );
+    await expect(mailbox.getSource(old)).rejects.toThrow(/folder changed/);
+
+    await sync();
+    const rows = await messages();
+    const present = rows.filter((row) => !row.deletedAt);
+    expect(present).toMatchObject([
+      { rfc822MessageId: "<new@example.org>", seen: false },
+    ]);
+  });
+
+  it("survives overlapping flag and label updates", async () => {
+    for (let i = 0; i < 20; i++) await append("INBOX", { id: `m${i}` });
+    await sync();
+    const ids = (await messages()).map((row) => row.id);
+
+    await Promise.all(
+      Array.from({ length: 30 }, (_, i) =>
+        i % 2
+          ? prisma.imapMessage.updateMany({
+              where: { id: { in: ids } },
+              data: { flagged: i % 4 === 1 },
+            })
+          : prisma.imapMessage.update({
+              where: { id: ids[i % ids.length] },
+              data: { labelIds: { push: `l${i}` } },
+            }),
+      ),
+    );
+    expect(await prisma.imapMessage.count({ where: { mailboxId } })).toBe(20);
+  });
 
   function sync() {
     return syncImapMailbox({ mailboxId, settings, logger });

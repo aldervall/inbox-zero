@@ -22,7 +22,7 @@ import {
   saveComposeDraftAction,
   updateDraftAction,
 } from "@/utils/actions/mail";
-import { isGoogleProvider } from "@/utils/email/provider-types";
+import { isGoogleProvider, isImapProvider } from "@/utils/email/provider-types";
 import {
   getActionErrorMessage,
   UNEXPECTED_ACTION_ERROR_MESSAGE,
@@ -261,8 +261,9 @@ export function useComposeDraft({
     enabled: Boolean(providerDraftMessageId) || Boolean(localDraftIdentity),
     sessionKey: draftQueueKey,
     minIntervalMs:
-      attachments.length && isGoogleProvider(accountProvider)
-        ? GMAIL_ATTACHMENT_DRAFT_SAVE_INTERVAL_MS
+      attachments.length &&
+      (isGoogleProvider(accountProvider) || isImapProvider(accountProvider))
+        ? ATTACHMENT_DRAFT_SAVE_INTERVAL_MS
         : 0,
     getContent: getProviderDraftContent,
     save: (content) =>
@@ -362,7 +363,9 @@ export function useComposeDraft({
             local?.content?.providerDraftCreationUnconfirmed
           )
             toastError({
-              description: t`The local draft will be discarded. A mailbox draft may still exist; check Drafts in Gmail or Outlook.`,
+              description: isImapProvider(accountProvider)
+                ? t`The local draft will be discarded. A copy may still exist in your Drafts folder.`
+                : t`The local draft will be discarded. A mailbox draft may still exist; check Drafts in Gmail or Outlook.`,
             });
         }
         if ((await onDiscard(providerDraftId.current)) === false) {
@@ -392,6 +395,7 @@ export function useComposeDraft({
       stopProviderAutosave,
       resumeProviderAutosave,
       t,
+      accountProvider,
     ],
   );
 
@@ -427,8 +431,8 @@ function sessionAlreadySent(i18n: I18n) {
   );
 }
 
-// Gmail rebuilds the whole message on each save, files included.
-const GMAIL_ATTACHMENT_DRAFT_SAVE_INTERVAL_MS = 15_000;
+// Gmail and IMAP rebuild the whole message on each save, files included.
+const ATTACHMENT_DRAFT_SAVE_INTERVAL_MS = 15_000;
 
 const DRAFT_SYNC_FAILED_MESSAGE = msg`Couldn't sync this draft to your mailbox. It's saved on this device and we'll keep trying.`;
 

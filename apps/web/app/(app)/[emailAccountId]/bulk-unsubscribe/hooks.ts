@@ -45,8 +45,6 @@ import {
   getUserFacingUnsubscribeLink,
 } from "@/utils/parse/unsubscribe";
 import { useProductAnalytics } from "@/hooks/useProductAnalytics";
-import { useAccount } from "@/providers/EmailAccountProvider";
-import { isImapProvider } from "@/utils/email/provider-types";
 import { fetchAllSenderThreads } from "@/store/fetch-sender-threads";
 import { enqueueThreadMailMutationBatch } from "@/utils/mail-engine/thread-mail-mutations";
 
@@ -470,7 +468,6 @@ export function useBulkUnsubscribe<T extends Row>({
   onSuccess?: (items: T[]) => void;
 }) {
   const { i18n } = useLingui();
-  const { provider } = useAccount();
   const mutate = useMountedMutate(swrMutate);
   const analytics = useProductAnalytics("bulk_unsubscribe");
   const { queueArchiveSenders } = useArchiveSenderQueueActions(emailAccountId);
@@ -508,10 +505,6 @@ export function useBulkUnsubscribe<T extends Row>({
         ...messages,
         processItem: async (item) => {
           if (!getAutomaticUnsubscribeLink(item.unsubscribeLink)) {
-            // Blocking relies on a mail server filter, which IMAP lacks.
-            if (isImapProvider(provider)) {
-              throw new AutomaticUnsubscribeFailedError();
-            }
             await blockSender({
               sender: item.name,
               emailAccountId,
@@ -564,7 +557,6 @@ export function useBulkUnsubscribe<T extends Row>({
       archiveOnUnsubscribe,
       onSuccess,
       i18n,
-      provider,
     ],
   );
 

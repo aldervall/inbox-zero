@@ -29,6 +29,7 @@ import { prefixPath } from "@/utils/path";
 import { useSetupProgress } from "@/hooks/useSetupProgress";
 import { FeatureIcon } from "@/components/FeatureIcon";
 import { LoadingContent } from "@/components/LoadingContent";
+import { MailboxSyncStatus } from "@/components/MailboxSyncStatus";
 import { EXTENSION_URL } from "@/utils/config";
 import { env } from "@/env";
 import { isGoogleProvider } from "@/utils/email/provider-types";
@@ -553,6 +554,8 @@ function SetupPageContent({
       </div>
 
       {/* <StatsCardGrid /> */}
+
+      <MailboxSyncStatus className="mb-4 rounded-md border" />
 
       {shouldShowSetupChecklist ? (
         <Checklist

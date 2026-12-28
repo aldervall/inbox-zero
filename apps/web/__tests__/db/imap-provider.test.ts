@@ -1,17 +1,19 @@
+import { createServer } from "node:net";
+import type { AddressInfo } from "node:net";
 import { ImapFlow } from "imapflow";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { ImapProvider } from "@/utils/email/imap";
 import { searchBulkInboxActionPage } from "@/utils/bulk-inbox-action/search";
-import { isOutlookItemNotFoundError } from "@/utils/error";
+import { DraftNotFoundError, isOutlookItemNotFoundError } from "@/utils/error";
 import {
   connectImap,
   ImapAuthenticationError,
   type ImapSettings,
 } from "@/utils/imap/client";
+import { ImapMailboxClient } from "@/utils/imap/mailbox";
 import { syncImapMailbox } from "@/utils/imap/sync";
 import { createScopedLogger } from "@/utils/logger";
 import prisma from "@/utils/prisma";
-import { setSenderStatusWithAutoArchive } from "@/utils/senders/unsubscribe";
 
 // Needs the Dovecot from imap-sync.test.ts and a Mailpit that captures mail:
 // docker run -p 127.0.0.1:31025:1025 -p 127.0.0.1:38025:8025 axllent/mailpit
@@ -209,20 +211,6 @@ describe.skipIf(!enabled)("IMAP provider", { timeout: 20_000 }, () => {
     ]);
   });
 
-  it("does not record an auto-archive that nothing would carry out", async () => {
-    await expect(
-      setSenderStatusWithAutoArchive({
-        emailAccountId: email,
-        emailProvider: provider,
-        senderEmail: "shop@example.org",
-        status: "AUTO_ARCHIVED",
-      }),
-    ).rejects.toThrow("not available for IMAP");
-    expect(
-      await prisma.newsletter.count({ where: { emailAccountId: email } }),
-    ).toBe(0);
-  });
-
   it("counts conversations for system labels without storing them", async () => {
     await append("INBOX", { id: "a" });
     await append("INBOX", { id: "b", references: ["a"] });
@@ -239,6 +227,48 @@ describe.skipIf(!enabled)("IMAP provider", { timeout: 20_000 }, () => {
       threadsTotal: 1,
     });
     expect(await provider.getLabels()).toEqual([]);
+  });
+
+  it("does not mistake a wildcard in a sender's address for another", async () => {
+    await append("INBOX", { id: "a", from: "a_b@example.org" });
+    await append("INBOX", { id: "b", from: "aXb@example.org" });
+    await sync();
+
+    await provider.bulkTrashFromSenders(["a_b@example.org"]);
+
+    expect(await server("Trash")).toEqual(["<a@example.org>"]);
+    expect(await server("INBOX")).toEqual(["<b@example.org>"]);
+    await provider.createLabel("aXb");
+    expect(await provider.getLabelByName("a_b")).toBeNull();
+  });
+
+  it("limits how much of a long conversation is loaded at once", async () => {
+    await append("INBOX", { id: "root" });
+    for (let i = 0; i < 4; i++) {
+      await append("INBOX", { id: `r${i}`, references: ["root"] });
+    }
+    await sync();
+    const all = await rows();
+    // Together larger than what one request may hold.
+    for (const [index, { id }] of all.entries()) {
+      await prisma.imapMessage.update({
+        where: { id },
+        data: {
+          size: 10 * 1024 * 1024,
+          internalDate: new Date(Date.UTC(2026, 0, 1 + index)),
+        },
+      });
+    }
+
+    const thread = await provider.getThread(all[0].threadId);
+
+    expect(thread.messages).toHaveLength(5);
+    const loaded = thread.messages.map((message) => !!message.textPlain);
+    expect(loaded).toEqual([false, false, false, true, true]);
+    expect(thread.messages[0].snippet).toBe("Hello");
+    expect(
+      (await provider.getMessage(thread.messages[0].id)).textPlain,
+    ).toContain("Hello");
   });
 
   it("sets and clears the read and starred flags on the server", async () => {
@@ -380,6 +410,103 @@ describe.skipIf(!enabled)("IMAP provider", { timeout: 20_000 }, () => {
       ).rejects.toThrow();
       expect(await provider.getDraft(id)).toMatchObject({ subject: "Unsent" });
       expect(await server("Sent")).toEqual([]);
+    });
+
+    it("sends a draft once when two requests send it together", async () => {
+      const { id } = await provider.createDraft({
+        to: "anna@example.org",
+        subject: `once ${email}`,
+        messageHtml: "<p>Hi</p>",
+      });
+
+      const results = await Promise.allSettled([
+        provider.sendDraft(id),
+        provider.sendDraft(id),
+      ]);
+
+      expect(results.map((result) => result.status).sort()).toEqual([
+        "fulfilled",
+        "rejected",
+      ]);
+      expect(await mailpitCount(`once ${email}`)).toBe(1);
+      expect(await server("Sent")).toHaveLength(1);
+      expect(await server("Drafts")).toEqual([]);
+    });
+
+    it("reports a sent draft as sent even if it cannot be removed", async () => {
+      const { id } = await provider.createDraft({
+        to: "anna@example.org",
+        subject: `stuck ${email}`,
+        messageHtml: "<p>Hi</p>",
+      });
+      const remove = vi
+        .spyOn(ImapMailboxClient.prototype, "remove")
+        .mockRejectedValue(new Error("connection lost"));
+      try {
+        expect((await provider.sendDraft(id)).messageId).toBeTruthy();
+      } finally {
+        remove.mockRestore();
+      }
+
+      await expect(provider.sendDraft(id)).rejects.toThrow("already sent");
+      expect(await mailpitCount(`stuck ${email}`)).toBe(1);
+    });
+
+    it("does not send again when the server never confirmed the mail", async () => {
+      const smtp = await startUnreliableSmtp();
+      try {
+        const unreliable = createProvider({ smtpPort: smtp.port });
+        const { id } = await provider.createDraft({
+          to: "anna@example.org",
+          subject: "Hi",
+          messageHtml: "<p>Hi</p>",
+        });
+
+        await expect(unreliable.sendDraft(id)).rejects.toThrow(
+          "did not confirm",
+        );
+        await expect(unreliable.sendDraft(id)).rejects.toThrow("already sent");
+
+        expect(smtp.received()).toBe(1);
+        expect(await server("Drafts")).toHaveLength(1);
+      } finally {
+        smtp.close();
+      }
+    });
+
+    it("keeps both changes when a draft is edited twice at once", async () => {
+      const { id } = await provider.createDraft({
+        to: "anna@example.org",
+        subject: "One",
+        messageHtml: "<p>One</p>",
+      });
+
+      await Promise.all([
+        provider.updateDraft(id, { subject: "Two" }),
+        provider.updateDraft(id, { cc: "bo@example.org" }),
+      ]);
+
+      expect(await provider.getDraft(id)).toMatchObject({
+        subject: "Two",
+        headers: { cc: "bo@example.org" },
+      });
+      expect(await server("Drafts")).toHaveLength(1);
+      await sync();
+      expect((await only()).id).toBe(id);
+    });
+
+    it("does not bring back a sent draft with a late edit", async () => {
+      const { id } = await provider.createDraft({
+        to: "anna@example.org",
+        subject: "Hi",
+        messageHtml: "<p>Hi</p>",
+      });
+      await provider.sendDraft(id);
+
+      await expect(
+        provider.updateDraft(id, { subject: "Late" }),
+      ).rejects.toBeInstanceOf(DraftNotFoundError);
+      expect(await server("Drafts")).toEqual([]);
     });
 
     it("refuses to delete a draft that changed since it was read", async () => {
@@ -897,6 +1024,44 @@ describe.skipIf(!enabled)("IMAP provider", { timeout: 20_000 }, () => {
     return client.append(path, source, message.flags);
   }
 });
+
+async function mailpitCount(subject: string) {
+  const query = encodeURIComponent(`subject:"${subject}"`);
+  const list = await fetch(`${mailpitUrl}/api/v1/search?query=${query}`);
+  const { messages } = (await list.json()) as { messages: unknown[] };
+  return messages.length;
+}
+
+/** Takes the whole message and then drops the connection without an answer. */
+async function startUnreliableSmtp() {
+  let received = 0;
+  const smtp = createServer((socket) => {
+    let isData = false;
+    let data = "";
+    socket.on("error", () => undefined);
+    socket.write("220 test\r\n");
+    socket.on("data", (chunk) => {
+      if (isData) {
+        data += chunk.toString("latin1");
+        if (data.endsWith("\r\n.\r\n")) {
+          received++;
+          socket.destroy();
+        }
+        return;
+      }
+      for (const line of chunk.toString().split("\r\n").filter(Boolean)) {
+        isData = line.toUpperCase() === "DATA";
+        socket.write(isData ? "354 go ahead\r\n" : "250 ok\r\n");
+      }
+    });
+  });
+  await new Promise<void>((resolve) => smtp.listen(0, "127.0.0.1", resolve));
+  return {
+    port: (smtp.address() as AddressInfo).port,
+    received: () => received,
+    close: () => smtp.close(),
+  };
+}
 
 async function mailpitMessage(to: string, subject: string) {
   const query = encodeURIComponent(`to:"${to}" subject:"${subject}"`);

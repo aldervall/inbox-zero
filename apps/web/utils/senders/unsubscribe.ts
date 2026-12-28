@@ -5,9 +5,7 @@ import { NewsletterStatus } from "@/generated/prisma/enums";
 import { env } from "@/env";
 import { browserUnsubscribe } from "@/utils/senders/browser-unsubscribe";
 import type { Logger } from "@/utils/logger";
-import { isImapProvider } from "@/utils/email/provider-types";
 import type { EmailProvider } from "@/utils/email/types";
-import { SafeError } from "@/utils/error";
 import { findAutoArchiveFilters } from "@/utils/senders/filters";
 import {
   extractEmailOrThrow,
@@ -100,11 +98,6 @@ export async function setSenderStatusWithAutoArchive({
   const shouldAutoArchive = status === NewsletterStatus.AUTO_ARCHIVED;
   const shouldRemoveFilters =
     status === NewsletterStatus.APPROVED || status === null;
-
-  // Without server filters nothing would archive the mail, so do not record it.
-  if (shouldAutoArchive && isImapProvider(emailProvider.name)) {
-    throw new SafeError("Auto-archive is not available for IMAP accounts.");
-  }
 
   await setSenderStatus({ emailAccountId, senderEmail, status });
 

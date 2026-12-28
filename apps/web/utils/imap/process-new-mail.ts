@@ -12,11 +12,16 @@ import {
   type ProcessingAttempt,
   retryTime,
 } from "@/utils/imap/processing-policy";
+import { applySenderFilters } from "@/utils/imap/sender-filters";
 import type { Logger } from "@/utils/logger";
 import prisma from "@/utils/prisma";
 import { redis } from "@/utils/redis";
 import { withMessageProcessingLock } from "@/utils/redis/message-processing";
-import { processHistoryItem } from "@/utils/webhook/process-history-item";
+import { hasBlockingSenders } from "@/utils/senders/filters";
+import {
+  blockIfUnsubscribed,
+  processHistoryItem,
+} from "@/utils/webhook/process-history-item";
 import {
   getWebhookEmailAccount,
   type ValidatedWebhookAccount,
@@ -98,14 +103,12 @@ async function processAll({
   });
   const account = await getWebhookEmailAccount({ email }, logger);
   const validation = await validateWebhookAccount(account, logger);
-  if (!validation.success) {
-    // A disconnected mailbox catches up once the user signs in again. Without
-    // rules the mail is done, so that enabling one later leaves old mail alone.
-    const connected =
-      account?.account &&
-      !account.account.disconnectedAt &&
-      account.account.refresh_token;
-    if (connected) await settleWithoutAutomation(emailAccountId);
+  // A disconnected mailbox catches up once the user signs in again.
+  if (
+    !account?.account?.refresh_token ||
+    !account.account.access_token ||
+    account.account.disconnectedAt
+  ) {
     return;
   }
 
@@ -114,6 +117,16 @@ async function processAll({
     provider: "imap",
     logger,
   });
+  // Senders the user blocked or auto-archives need no rules and no AI. Without
+  // either the mail is done, so that enabling a rule later leaves it alone.
+  if (
+    !validation.success &&
+    !(await hasBlockingSenders({ emailAccountId, provider }))
+  ) {
+    await settleWithoutAutomation(emailAccountId);
+    return;
+  }
+
   for (;;) {
     const claim = await claimNext(emailAccountId, logger);
     if (!claim) return;
@@ -121,7 +134,8 @@ async function processAll({
     try {
       await processMessage({
         messageId: claim.messageId,
-        account: validation.data,
+        emailAccountId,
+        automation: validation.success ? validation.data : null,
         provider,
         logger: messageLogger,
       });
@@ -136,19 +150,39 @@ async function processAll({
 
 async function processMessage({
   messageId,
-  account: { emailAccount, hasAutomationRules, hasAiAccess },
+  emailAccountId,
+  automation,
   provider,
   logger,
 }: {
   messageId: string;
-  account: ValidatedWebhookAccount;
+  emailAccountId: string;
+  /** Null when the user has no rules or no AI access. */
+  automation: ValidatedWebhookAccount | null;
   provider: EmailProvider;
   logger: Logger;
 }) {
-  const message = await provider.getMessage(messageId).catch((error) => {
-    if (isOutlookItemNotFoundError(error)) return null;
-    throw error;
-  });
+  // Comes from our own index, so filtered mail is never downloaded.
+  const indexed = await findMessage(provider, messageId, "metadata");
+  if (indexed?.labelIds?.includes("INBOX")) {
+    const archived = await applySenderFilters({
+      provider,
+      message: indexed,
+      logger,
+    });
+    if (archived) return;
+    if (!automation) {
+      await blockIfUnsubscribed({
+        provider,
+        message: indexed,
+        emailAccountId,
+        logger,
+      });
+    }
+  }
+  if (!automation) return;
+
+  const message = await findMessage(provider, messageId, "full");
   const isInScope = message?.labelIds?.some(
     (label) => label === "INBOX" || label === "SENT",
   );
@@ -157,6 +191,7 @@ async function processMessage({
     return;
   }
 
+  const { emailAccount, hasAutomationRules, hasAiAccess } = automation;
   const { skipped } = await withMessageProcessingLock(
     { userEmail: emailAccount.email, messageId },
     () =>
@@ -175,6 +210,19 @@ async function processMessage({
   );
   // The other holder might still fail, so look again later.
   if (skipped) throw new Error("Message is already being processed");
+}
+
+async function findMessage(
+  provider: EmailProvider,
+  messageId: string,
+  format: "full" | "metadata",
+) {
+  try {
+    return await provider.getMessage(messageId, { format });
+  } catch (error) {
+    if (isOutlookItemNotFoundError(error)) return null;
+    throw error;
+  }
 }
 
 async function claimNext(

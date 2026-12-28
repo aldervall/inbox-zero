@@ -7,9 +7,17 @@ import type { SignupIntent } from "@/generated/prisma/enums";
 export function Onboarding({
   step,
   signupIntent,
+  isAiConfigured,
 }: {
   step?: string;
   signupIntent: SignupIntent | null;
+  isAiConfigured: boolean;
 }) {
-  return <OnboardingContent step={step} signupIntent={signupIntent} />;
+  return (
+    <OnboardingContent
+      step={step}
+      signupIntent={signupIntent}
+      isAiConfigured={isAiConfigured}
+    />
+  );
 }

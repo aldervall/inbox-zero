@@ -1,12 +1,13 @@
 import { createHash } from "node:crypto";
 import type { ParsedMail } from "mailparser";
 import type { Attachment as MailAttachment } from "nodemailer/lib/mailer";
-import type { ImapFolder, Prisma } from "@/generated/prisma/client";
+import { type ImapFolder, Prisma } from "@/generated/prisma/client";
+import { EmailSendOperationStatus } from "@/generated/prisma/enums";
 import type { DraftAttachmentMetadata } from "@/utils/actions/draft-attachments.validation";
 import type { LocalMailSyncRequest } from "@/utils/actions/local-mail-sync.validation";
 import { handlePreviousDraftDeletion } from "@/utils/ai/choose-rule/draft-management";
 import { shouldSkipAutoDraft } from "@/utils/auto-draft";
-import { extractEmailAddress } from "@/utils/email";
+import { canonicalizeEmailAddress, extractEmailAddress } from "@/utils/email";
 import type { EmailContact } from "@/utils/email/contact";
 import { assertDraftAttachmentLimits } from "@/utils/email/draft-attachment-upload";
 import { getLatestNonDraftMessage } from "@/utils/email/latest-message";
@@ -16,6 +17,10 @@ import {
   encodeMailboxSyncCursor,
 } from "@/utils/email/mailbox-sync";
 import { getMessageTimestamp } from "@/utils/email/message-timestamp";
+import {
+  MailFolderNotFoundError,
+  MailThreadNotFoundError,
+} from "@/utils/email/not-found-errors";
 import {
   buildReplyAllRecipients,
   formatCcList,
@@ -50,21 +55,26 @@ import {
   convertTextToHtmlParagraphs,
 } from "@/utils/gmail/mail";
 import { createReplyContent } from "@/utils/gmail/reply";
+import { searchBodies } from "@/utils/imap/body-search";
+import { searchMailboxContacts } from "@/utils/imap/contacts";
 import {
   buildOutgoingMail,
   type OutgoingMail,
   outgoingFromParsed,
   sendRawMail,
   threadingFor,
+  UncertainDeliveryError,
   toMailAttachments,
 } from "@/utils/imap/mail";
 import { ImapMailboxClient } from "@/utils/imap/mailbox";
 import {
   addressIs,
+  escapeLike,
   ImapMessageNotFoundError,
   type IndexedMessage,
   inRole,
   labelWhere,
+  type MatchBody,
   mailboxSearchWhere,
   messageInclude,
   notInRole,
@@ -75,6 +85,7 @@ import {
   toParsedMessage,
 } from "@/utils/imap/messages";
 import { parseSource, toContent, withContent } from "@/utils/imap/parse";
+import { formatSender } from "@/utils/imap/sender";
 import type { MailServerSettings } from "@/utils/imap/settings";
 import {
   getGmailDefaultLabelColor,
@@ -90,6 +101,7 @@ import {
   type OutlookSystemFolder,
 } from "@/utils/outlook/folders";
 import prisma from "@/utils/prisma";
+import { isDuplicateError } from "@/utils/prisma-helpers";
 import { isDefined } from "@/utils/types";
 import type { ParsedMessage } from "@/utils/types";
 import type { ThreadsQuery } from "@/utils/threads/validation";
@@ -98,8 +110,12 @@ import { type SendEmailBody, toMailerAttachments } from "@/utils/types/mail";
 type Where = Prisma.ImapMessageWhereInput;
 
 const DEFAULT_PAGE_SIZE = 20;
+const BODY_PAGE_PREFIX = "body.";
 // Lists skip the body of larger mail. Opening the message still loads it.
 const MAX_LIST_BODY_BYTES = 1024 * 1024;
+// One request holds all of these in memory, attachments included.
+const MAX_LOADED_BODIES = 100;
+const MAX_LOADED_BYTES = 25 * 1024 * 1024;
 // Nothing expires: a background task watches the mailbox. The date only keeps
 // the shared renewal job from treating the account as unwatched.
 const WATCH_PERIOD_MS = 7 * 24 * 60 * 60 * 1000;
@@ -242,15 +258,15 @@ export class ImapProvider implements EmailProvider {
     includeSpamTrash?: boolean;
     folder?: "spam" | "trash";
     mailboxSearch?: ProviderMailboxSearch;
+    /**
+     * Also look for the words of `query` in message bodies. Off by default:
+     * bulk actions run this search again after the user confirmed it, and
+     * depending on how fast the server is that could match more than was shown.
+     */
+    searchBodies?: boolean;
   }) {
     const labels = await this.labelIndex();
-    const and: Where[] = [
-      options.mailboxSearch
-        ? mailboxSearchWhere(options.mailboxSearch)
-        : searchScope(options),
-      searchWhere(options.query, labels),
-      ...(options.labelIds ?? []).map(labelWhere),
-    ];
+    const and: Where[] = (options.labelIds ?? []).map(labelWhere);
     if (options.fromEmail) and.push(addressIs("from", options.fromEmail));
     if (options.readState) and.push({ seen: options.readState === "read" });
     if (options.folderId) and.push({ folderId: options.folderId });
@@ -258,7 +274,21 @@ export class ImapProvider implements EmailProvider {
       const id = labels(options.labelName);
       and.push(id ? labelWhere(id) : { id: { in: [] } });
     }
-    return this.messagePage({ AND: and }, options);
+    const buildWhere = (matchBody?: MatchBody): Where => ({
+      AND: [
+        options.mailboxSearch
+          ? mailboxSearchWhere(options.mailboxSearch, matchBody)
+          : searchScope(options),
+        searchWhere(options.query, labels, matchBody),
+        ...and,
+      ],
+    });
+    if (!options.mailboxSearch && !options.searchBodies) {
+      return this.messagePage(buildWhere(), options);
+    }
+    return this.withBodyMatches(buildWhere, options, (where, pageToken) =>
+      this.messagePage(where, { ...options, pageToken }),
+    );
   }
 
   async getSentMessageIds(options: {
@@ -407,8 +437,12 @@ export class ImapProvider implements EmailProvider {
       candidates: Array<{ id: string; historyId?: string }>,
     ) => Promise<Set<string>>;
   }) {
-    const where = threadsWhere(options.query, await this.labelIndex());
-    return this.threadPage(where, options);
+    const labels = await this.labelIndex();
+    return this.withBodyMatches(
+      (matchBody) => threadsWhere(options.query, labels, matchBody),
+      options,
+      (where, pageToken) => this.threadPage(where, { ...options, pageToken }),
+    );
   }
 
   async searchThreads(options: {
@@ -420,14 +454,18 @@ export class ImapProvider implements EmailProvider {
     folder?: "spam" | "trash";
     labelIds?: string[];
   }) {
-    const where: Where = {
-      AND: [
-        searchScope(options),
-        searchWhere(options.query, await this.labelIndex()),
-        ...(options.labelIds ?? []).map(labelWhere),
-      ],
-    };
-    return this.threadPage(where, options);
+    const labels = await this.labelIndex();
+    return this.withBodyMatches(
+      (matchBody) => ({
+        AND: [
+          searchScope(options),
+          searchWhere(options.query, labels, matchBody),
+          ...(options.labelIds ?? []).map(labelWhere),
+        ],
+      }),
+      options,
+      (where, pageToken) => this.threadPage(where, { ...options, pageToken }),
+    );
   }
 
   async getThreadsWithLabel(options: { labelId: string; maxResults?: number }) {
@@ -690,12 +728,12 @@ export class ImapProvider implements EmailProvider {
   async findFolderIdByPath(folderPath: string) {
     const wanted = folderPath
       .split(folderPath.includes(FOLDER_SEPARATOR) ? FOLDER_SEPARATOR : "/")
-      .map((part) => part.trim().toLowerCase());
+      .map(normalizeFolderName);
     const match = (await this.folderRows()).find((folder) => {
       const parts = folder.delimiter
         ? folder.path.split(folder.delimiter)
         : [folder.path];
-      const names = parts.map((part) => part.toLowerCase());
+      const names = parts.map(normalizeFolderName);
       // Some servers keep every folder below the inbox.
       const visible =
         names[0] === "inbox" && names.length > wanted.length
@@ -722,9 +760,18 @@ export class ImapProvider implements EmailProvider {
     _ownerEmail: string,
     folderId: string,
   ) {
-    const folder = await this.folderOrThrow(folderId);
-    const rows = await this.threadRows(threadId, notInRole("SENT", "DRAFT"));
-    await this.mailbox.move(rows, folder);
+    const folder = await this.findFolder(folderId);
+    if (!folder) throw new MailFolderNotFoundError(folderId);
+    const thread = await this.threadRows(threadId);
+    if (!thread.length) throw new MailThreadNotFoundError();
+    const rows = thread.filter(
+      ({ folder: from }) => from?.role !== "SENT" && from?.role !== "DRAFT",
+    );
+    const kept = rows.filter(
+      ({ folder: from }) => from?.role !== "TRASH" && from?.role !== "SPAM",
+    );
+    // Sorting a conversation must not bring back the part that was deleted.
+    await this.mailbox.move(kept.length ? kept : rows, folder);
   }
 
   async renameFolder(folderId: string, name: string) {
@@ -770,7 +817,7 @@ export class ImapProvider implements EmailProvider {
     const label = await prisma.imapLabel.findFirst({
       where: {
         mailboxId: this.mailboxId,
-        name: { equals: name, mode: "insensitive" },
+        name: { equals: escapeLike(name), mode: "insensitive" },
       },
     });
     return label ? toEmailLabel(label) : null;
@@ -865,7 +912,7 @@ export class ImapProvider implements EmailProvider {
       source && !replyToMessageId ? await this.mailbox.getParsed(source) : null;
     const draft = await this.saveDraft({
       ...mail,
-      from: this.senderAddress(),
+      from: await this.senderAddress(),
       attachments: forwarded ? toMailAttachments(forwarded) : undefined,
       ...(source && threadingFor(toParsedMessage(source).headers)),
     });
@@ -901,7 +948,7 @@ export class ImapProvider implements EmailProvider {
       userEmail,
     );
     const draft = await this.saveDraft({
-      ...this.replyContent(email, args.content),
+      ...(await this.replyContent(email, args.content)),
       to: recipients.to,
       cc: formatCcList(mergeAndDedupeRecipients(recipients.cc, args.cc)),
       bcc: formatCcList(mergeAndDedupeRecipients([], args.bcc)),
@@ -968,9 +1015,7 @@ export class ImapProvider implements EmailProvider {
     const draft = await this.findDraft(draftId);
     if (!draft) throw new DraftNotFoundError("This draft no longer exists.");
     const mail = outgoingFromParsed(await this.mailbox.getParsed(draft));
-    const sent = await this.send(mail);
-    await this.mailbox.remove(draft);
-    return sent;
+    return this.sendOnce(draftId, () => this.send(mail));
   }
 
   async addDraftAttachment(
@@ -1020,8 +1065,9 @@ export class ImapProvider implements EmailProvider {
   }
 
   async startDraftAttachmentUpload(): Promise<DraftAttachmentUploadStart> {
-    // Mail servers have no resumable upload the browser could write to.
-    throw new SafeError("Attachments for this mailbox must be under 3 MB.");
+    // Mail servers have no resumable upload the browser could write to. The
+    // upload route sends every file through addDraftAttachment instead.
+    throw new SafeError("Attach this file in a single request.");
   }
 
   async sendEmail(args: {
@@ -1034,7 +1080,7 @@ export class ImapProvider implements EmailProvider {
   }) {
     const { messageId } = await this.send({
       ...args,
-      from: this.senderAddress(),
+      from: await this.senderAddress(),
       messageHtml: convertTextToHtmlParagraphs(args.messageText),
     });
     return { messageId };
@@ -1059,8 +1105,8 @@ export class ImapProvider implements EmailProvider {
       references: reply?.references,
     };
     const threadSource = source ?? forwarded;
-    const sent = await this.send({
-      from: this.senderAddress(),
+    const mail: OutgoingMail = {
+      from: await this.senderAddress(),
       to: body.to,
       cc: body.cc,
       bcc: body.bcc,
@@ -1071,10 +1117,11 @@ export class ImapProvider implements EmailProvider {
       ...(headers["message-id"] || !threadSource
         ? threadingFor(headers)
         : threadingFrom(threadSource)),
-    });
-    // The composer saves as it goes. Its draft has now been sent.
-    if (source?.folder?.role === "DRAFT") await this.mailbox.remove(source);
-    return sent;
+    };
+    // The composer saves as it goes, so this can be the final text of a draft.
+    return source?.folder?.role === "DRAFT"
+      ? this.sendOnce(source.id, () => this.send(mail))
+      : this.send(mail);
   }
 
   async replyToEmail(
@@ -1088,7 +1135,7 @@ export class ImapProvider implements EmailProvider {
     },
   ) {
     const { messageId } = await this.send({
-      ...this.replyContent(email, content),
+      ...(await this.replyContent(email, content)),
       to: email.headers["reply-to"] || email.headers.from,
       cc: options?.cc,
       bcc: options?.bcc,
@@ -1107,7 +1154,7 @@ export class ImapProvider implements EmailProvider {
     const parsed = await this.mailbox.getParsed(row);
     const message = withContent(toParsedMessage(row), toContent(parsed));
     const { messageId } = await this.send({
-      from: this.senderAddress(),
+      from: await this.senderAddress(),
       to: args.to,
       cc: args.cc,
       bcc: args.bcc,
@@ -1136,19 +1183,70 @@ export class ImapProvider implements EmailProvider {
 
   // ---- Not offered by a plain mailbox ------------------------------------
 
-  async getFiltersList(): Promise<EmailFilter[]> {
-    return [];
+  // Filters live in our database. New mail is matched against them in
+  // utils/imap/sender-filters.ts, as IMAP has no portable server filters.
+
+  async getFiltersList(): Promise<Array<EmailFilter & { createdAt: Date }>> {
+    const filters = await prisma.imapFilter.findMany({
+      where: {
+        mailboxId: this.mailboxId,
+        // Deleting a label leaves nothing to do for filters that only set it.
+        OR: [{ archive: true }, { labelId: { not: null } }],
+      },
+      orderBy: { createdAt: "asc" },
+    });
+    return filters.map(({ id, createdAt, from, labelId, archive }) => ({
+      id,
+      createdAt,
+      criteria: { from },
+      action: {
+        addLabelIds: labelId ? [labelId] : [],
+        removeLabelIds: archive ? ["INBOX"] : [],
+      },
+    }));
   }
 
-  async createFilter(): Promise<{ status: number }> {
-    throw new SafeError("Mail server filters are not supported for IMAP.");
+  async createFilter(options: {
+    from: string;
+    addLabelIds?: string[];
+    removeLabelIds?: string[];
+  }) {
+    const from = canonicalizeEmailAddress(options.from);
+    if (!from) throw new SafeError("Invalid sender email address");
+    const archive = options.removeLabelIds?.includes("INBOX") ?? false;
+    const labelIds = options.addLabelIds ?? [];
+    for (const labelId of labelIds.length ? labelIds : [null]) {
+      const data = { mailboxId: this.mailboxId, from, labelId, archive };
+      // An existing filter keeps the date from which it applies.
+      const existing = await prisma.imapFilter.findFirst({ where: data });
+      if (!existing) await prisma.imapFilter.create({ data });
+    }
+    return { status: 200 };
   }
 
-  async createAutoArchiveFilter(): Promise<{ status: number }> {
-    throw new SafeError("Mail server filters are not supported for IMAP.");
+  async createAutoArchiveFilter(options: {
+    from: string;
+    gmailLabelId?: string;
+    labelName?: string;
+  }) {
+    const { from, gmailLabelId, labelName } = options;
+    const label =
+      (gmailLabelId ? await this.getLabelById(gmailLabelId) : null) ??
+      (labelName
+        ? ((await this.getLabelByName(labelName)) ??
+          (await this.createLabel(labelName)))
+        : null);
+    return this.createFilter({
+      from,
+      addLabelIds: label ? [label.id] : [],
+      removeLabelIds: ["INBOX"],
+    });
   }
 
-  async deleteFilter() {
+  async deleteFilter(id: string) {
+    await prisma.imapFilter.deleteMany({
+      where: { id, mailboxId: this.mailboxId },
+    });
     return { status: 200 };
   }
 
@@ -1160,8 +1258,12 @@ export class ImapProvider implements EmailProvider {
     return {};
   }
 
-  async searchContacts(): Promise<EmailContact[]> {
-    return [];
+  async searchContacts(query: string): Promise<EmailContact[]> {
+    return searchMailboxContacts({
+      mailboxId: this.mailboxId,
+      ownEmail: this.email,
+      query,
+    });
   }
 
   // ---- Sync --------------------------------------------------------------
@@ -1283,6 +1385,40 @@ export class ImapProvider implements EmailProvider {
     };
   }
 
+  /**
+   * Loads one page of a search that also covers message bodies. The page token
+   * records whether the first page did, so that all pages agree.
+   */
+  private async withBodyMatches<T extends { nextPageToken?: string }>(
+    buildWhere: (matchBody?: MatchBody) => Where,
+    { pageToken }: { pageToken?: string },
+    loadPage: (where: Where, pageToken?: string) => Promise<T>,
+  ): Promise<T> {
+    const isBodyPage = pageToken?.startsWith(BODY_PAGE_PREFIX) ?? false;
+    if (pageToken && !isBodyPage) return loadPage(buildWhere(), pageToken);
+
+    const result = await searchBodies({
+      mailboxId: this.mailboxId,
+      settings: this.mailbox.settings.imap,
+      buildWhere,
+      isLaterPage: isBodyPage,
+      logger: this.logger,
+    });
+    // Going on without them would silently skip results.
+    if (!result) {
+      throw new SafeError(
+        "The mail server is too slow to continue this search. Please search again.",
+      );
+    }
+    const page = await loadPage(
+      buildWhere((term) => result.matches.get(term)),
+      pageToken?.slice(BODY_PAGE_PREFIX.length),
+    );
+    return page.nextPageToken && result.matches.size
+      ? { ...page, nextPageToken: BODY_PAGE_PREFIX + page.nextPageToken }
+      : page;
+  }
+
   private async messagePage(
     where: Where,
     options: { maxResults?: number; pageToken?: string },
@@ -1303,16 +1439,31 @@ export class ImapProvider implements EmailProvider {
     },
   ): Promise<{ threads: EmailThread[]; nextPageToken?: string }> {
     const take = options.maxResults ?? DEFAULT_PAGE_SIZE;
-    const offset = Number(options.pageToken) || 0;
+    const after = parseThreadPageToken(options.pageToken);
     const groups = await prisma.imapMessage.groupBy({
       by: ["threadId"],
       where: this.scoped(where),
       _max: { internalDate: true, revision: true },
       orderBy: [{ _max: { internalDate: "desc" } }, { threadId: "asc" }],
-      skip: offset,
+      // By position, archiving a conversation from the first page would make
+      // the next page skip one.
+      ...(after && {
+        having: {
+          OR: [
+            { internalDate: { _max: { lt: after.date } } },
+            {
+              AND: [
+                { internalDate: { _max: { equals: after.date } } },
+                { threadId: { gt: after.threadId } },
+              ],
+            },
+          ],
+        },
+      }),
       take: take + 1,
     });
     const page = groups.slice(0, take);
+    const last = page.at(-1);
     const wanted = await options.filterThreadsBeforeHydration?.(
       page.map((group) => ({
         id: group.threadId,
@@ -1334,15 +1485,17 @@ export class ImapProvider implements EmailProvider {
           messages.filter((message) => message.threadId === id),
         ),
       ),
-      nextPageToken: groups.length > take ? String(offset + take) : undefined,
+      nextPageToken:
+        last?._max.internalDate && groups.length > take
+          ? `${last._max.internalDate.getTime()}_${last.threadId}`
+          : undefined,
     };
   }
 
   private async withBodies(rows: IndexedMessage[], skipLarge = true) {
-    const loaded = skipLarge
-      ? rows.filter((row) => row.size <= MAX_LIST_BODY_BYTES)
-      : rows;
-    const sources = await this.mailbox.getSources(loaded);
+    const sources = await this.mailbox.getSources(
+      selectBodiesToLoad(rows, skipLarge),
+    );
     return Promise.all(
       rows.map(async (row) => {
         const message = toParsedMessage(row);
@@ -1390,11 +1543,15 @@ export class ImapProvider implements EmailProvider {
   }
 
   private async folderOrThrow(folderId: string): Promise<ImapFolder> {
-    const folder = await prisma.imapFolder.findFirst({
-      where: { id: folderId, mailboxId: this.mailboxId },
-    });
+    const folder = await this.findFolder(folderId);
     if (!folder) throw new SafeError("This folder no longer exists.");
     return folder;
+  }
+
+  private findFolder(folderId: string) {
+    return prisma.imapFolder.findFirst({
+      where: { id: folderId, mailboxId: this.mailboxId },
+    });
   }
 
   private async folderCountMap() {
@@ -1415,12 +1572,21 @@ export class ImapProvider implements EmailProvider {
   }
 
   private async getSystemLabel(id: string): Promise<EmailLabel> {
-    const threads = await prisma.imapMessage.findMany({
-      where: this.scoped(labelWhere(id)),
-      distinct: ["threadId"],
-      select: { threadId: true },
-    });
-    return { id, name: id, type: "system", threadsTotal: threads.length };
+    const condition =
+      id === "UNREAD"
+        ? Prisma.sql`NOT message."seen"`
+        : id === "STARRED"
+          ? Prisma.sql`message."flagged"`
+          : Prisma.sql`folder."role" = ${id}`;
+    const [{ count }] = await prisma.$queryRaw<{ count: bigint }[]>`
+      SELECT COUNT(DISTINCT message."threadId") AS "count"
+      FROM "ImapMessage" message
+      LEFT JOIN "ImapFolder" folder ON folder."id" = message."folderId"
+      WHERE message."mailboxId" = ${this.mailboxId}
+        AND message."deletedAt" IS NULL
+        AND ${condition}
+    `;
+    return { id, name: id, type: "system", threadsTotal: Number(count) };
   }
 
   private async labelIndex() {
@@ -1463,13 +1629,17 @@ export class ImapProvider implements EmailProvider {
     return mailbox?.revision ?? BigInt(0);
   }
 
-  private senderAddress() {
-    return this.email;
+  private async senderAddress() {
+    const account = await prisma.emailAccount.findUnique({
+      where: { id: this.mailboxId },
+      select: { name: true, user: { select: { name: true } } },
+    });
+    return formatSender(account?.name ?? account?.user.name, this.email);
   }
 
-  private replyContent(email: ParsedMessage, content: string) {
+  private async replyContent(email: ParsedMessage, content: string) {
     return {
-      from: this.senderAddress(),
+      from: await this.senderAddress(),
       messageHtml: createReplyContent({
         textContent: content,
         htmlContent: renderReplyBodyHtml(content),
@@ -1494,16 +1664,17 @@ export class ImapProvider implements EmailProvider {
     draftId: string,
     edit: (mail: OutgoingMail, parsed: ParsedMail) => OutgoingMail,
   ) {
-    const row = await this.findDraft(draftId);
-    if (!row) {
+    try {
+      if (!(await this.findDraft(draftId)))
+        throw new ImapMessageNotFoundError();
+      await this.mailbox.editDraft(draftId, (parsed) =>
+        buildOutgoingMail(edit(outgoingFromParsed(parsed), parsed)),
+      );
+      return await this.findOrThrow(draftId);
+    } catch (error) {
+      if (!(error instanceof ImapMessageNotFoundError)) throw error;
       throw new DraftNotFoundError("Could not find this draft to update.");
     }
-    const parsed = await this.mailbox.getParsed(row);
-    const raw = await buildOutgoingMail(
-      edit(outgoingFromParsed(parsed), parsed),
-    );
-    await this.mailbox.replaceDraft(row, raw);
-    return this.findOrThrow(draftId);
   }
 
   private async draftAttachments(
@@ -1526,9 +1697,75 @@ export class ImapProvider implements EmailProvider {
     };
   }
 
+  /**
+   * Sends a draft at most once and then removes it. The claim is only given
+   * back when the mail certainly did not go out.
+   */
+  private async sendOnce<T extends { messageId: string; threadId: string }>(
+    draftId: string,
+    send: () => Promise<T>,
+  ): Promise<T> {
+    const claim = await prisma.emailSendOperation
+      .create({
+        data: {
+          emailAccountId: this.mailboxId,
+          clientMutationId: `imap-draft:${draftId}`,
+          payloadHash: "",
+        },
+        select: { id: true },
+      })
+      .catch((error) => {
+        if (!isDuplicateError(error)) throw error;
+        throw new SafeError(
+          "This draft is being sent or was already sent. Check your sent mail.",
+          409,
+        );
+      });
+
+    let sent: T;
+    try {
+      sent = await send();
+    } catch (error) {
+      const isUncertain = error instanceof UncertainDeliveryError;
+      await (isUncertain
+        ? prisma.emailSendOperation.update({
+            where: claim,
+            data: { status: EmailSendOperationStatus.UNCERTAIN },
+          })
+        : prisma.emailSendOperation.delete({ where: claim }));
+      throw error;
+    }
+
+    // The mail is out. An error from here on would invite sending it again.
+    try {
+      await prisma.emailSendOperation.update({
+        where: claim,
+        data: { status: EmailSendOperationStatus.SENT },
+      });
+      // Read again, as saving it meanwhile gave it another place.
+      const draft = await this.findDraft(draftId);
+      if (draft) await this.mailbox.remove(draft);
+    } catch (error) {
+      this.logger.error("Sent a draft but could not remove it", {
+        draftId,
+        error,
+      });
+    }
+    return sent;
+  }
+
   private async send(mail: OutgoingMail) {
     const raw = await buildOutgoingMail(mail);
-    await sendRawMail(this.mailbox.settings.smtp, raw, mail);
+    const { rejectedRecipients } = await sendRawMail(
+      this.mailbox.settings.smtp,
+      raw,
+      mail,
+    );
+    if (rejectedRecipients) {
+      this.logger.warn("The mail server refused some recipients", {
+        rejectedRecipients,
+      });
+    }
     try {
       const sent = await this.mailbox.append("SENT", raw, ["\\Seen"]);
       return { messageId: sent.id, threadId: sent.threadId };
@@ -1540,6 +1777,29 @@ export class ImapProvider implements EmailProvider {
       return { messageId: "", threadId: "" };
     }
   }
+}
+
+/** Newest first, until loading more would take too much memory at once. */
+function selectBodiesToLoad(rows: IndexedMessage[], skipLarge: boolean) {
+  const newestFirst = [...rows].sort(
+    (a, b) => b.internalDate.getTime() - a.internalDate.getTime(),
+  );
+  const selected: IndexedMessage[] = [];
+  let bytes = 0;
+  for (const row of newestFirst) {
+    if (skipLarge && row.size > MAX_LIST_BODY_BYTES) continue;
+    if (selected.length === MAX_LOADED_BODIES) break;
+    // The newest always loads: it is the one being read.
+    if (selected.length && bytes + row.size > MAX_LOADED_BYTES) break;
+    selected.push(row);
+    bytes += row.size;
+  }
+  return selected;
+}
+
+function parseThreadPageToken(token: string | undefined) {
+  const match = token?.match(/^(\d+)_(.+)$/);
+  return match && { date: new Date(Number(match[1])), threadId: match[2] };
 }
 
 function searchScope(options: {
@@ -1559,6 +1819,11 @@ function threadingFrom(row: IndexedMessage) {
     inReplyTo: headers["in-reply-to"],
     references: headers.references,
   };
+}
+
+// Some systems write å as a plain a followed by a ring.
+function normalizeFolderName(name: string) {
+  return name.trim().normalize("NFC").toLowerCase();
 }
 
 function onlyInRole(rows: IndexedMessage[], role: OutlookSystemFolder) {

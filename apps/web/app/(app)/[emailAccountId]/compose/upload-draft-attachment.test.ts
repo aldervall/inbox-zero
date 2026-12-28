@@ -93,6 +93,29 @@ describe("uploadDraftAttachment", () => {
     );
   });
 
+  it("sends a large file to our server when the provider has no upload session", async () => {
+    fetchMock
+      .mockResolvedValueOnce(Response.json({ type: "single-request" }))
+      .mockResolvedValueOnce(
+        Response.json({
+          attachmentId: "file-1",
+          messageId: "draft-1",
+          attachments: [],
+        }),
+      );
+    const file = new Blob([new Uint8Array(largeSize)]);
+    const result = await uploadDraftAttachment({
+      emailAccountId: "account-1",
+      draftId: "draft-1",
+      file,
+      attachment: metadata(largeSize),
+    });
+    expect(result.attachmentId).toBe("file-1");
+    const [url, init] = fetchMock.mock.calls[1]!;
+    expect(url).toMatch(/^\/api\/user\/drafts\/draft-1\/attachments\?/);
+    expect(init.body).toBe(file);
+  });
+
   it("fills a Gmail template with the file and uploads it through our proxy", async () => {
     const head =
       'Content-Type: multipart/mixed; boundary="b"\r\n\r\n--b\r\nContent-Type: text/plain\r\n\r\nBody\r\n--b\r\nContent-Type: application/octet-stream; name=big.bin\r\nContent-Disposition: attachment; filename=big.bin\r\nContent-Transfer-Encoding: base64\r\n\r\n';

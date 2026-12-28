@@ -14,7 +14,11 @@ import { Badge, type Color } from "@/components/Badge";
 import { getActionColor } from "@/components/PlanBadge";
 import { ActionType, SystemType } from "@/generated/prisma/enums";
 import { formatShortDate, internalDateToDate } from "@/utils/date";
-import { isMicrosoftProvider } from "@/utils/email/provider-types";
+import { BulkRunRules } from "@/app/(app)/[emailAccountId]/assistant/BulkRunRules";
+import {
+  isImapProvider,
+  isMicrosoftProvider,
+} from "@/utils/email/provider-types";
 import { useAccount } from "@/providers/EmailAccountProvider";
 import { captureException } from "@/utils/error";
 import type { GetOnboardingProcessedEmailsResponse } from "@/app/api/user/onboarding/processed-emails/route";
@@ -41,7 +45,13 @@ function getSystemTypeBadgeColor(
   return systemType ? systemTypeBadgeColor[systemType] : "gray";
 }
 
-export function StepInboxProcessed({ onNext }: { onNext: () => void }) {
+export function StepInboxProcessed({
+  isAiConfigured,
+  onNext,
+}: {
+  isAiConfigured: boolean;
+  onNext: () => void;
+}) {
   const { isPremium } = usePremium();
   const { provider } = useAccount();
   const { data, isLoading, error } =
@@ -68,6 +78,7 @@ export function StepInboxProcessed({ onNext }: { onNext: () => void }) {
         data={data}
         isLoading={isLoading}
         isPremium={isPremium}
+        isAiConfigured={isAiConfigured}
         provider={provider}
         onNext={onNext}
       />
@@ -79,12 +90,14 @@ export function StepInboxProcessedView({
   data,
   isLoading,
   isPremium,
+  isAiConfigured = true,
   provider,
   onNext,
 }: {
   data: GetOnboardingProcessedEmailsResponse | undefined;
   isLoading: boolean;
   isPremium: boolean;
+  isAiConfigured?: boolean;
   provider: string;
   onNext: () => void;
 }) {
@@ -95,7 +108,17 @@ export function StepInboxProcessedView({
 
   let heading: string;
   let description: string;
-  if (isMicrosoftProvider(provider)) {
+  if (!isAiConfigured) {
+    heading = t`Your sorting choices are saved`;
+    description = t`Sorting starts once an AI key is added. Until then, your email stays where it is.`;
+  } else if (isImapProvider(provider)) {
+    heading = hasEmails
+      ? t`Your latest email is sorted`
+      : t`Ready to sort your email`;
+    description = hasEmails
+      ? t`New email is sorted the same way as it arrives.`
+      : t`New email is sorted as it arrives. Your latest email may still be on its way.`;
+  } else if (isMicrosoftProvider(provider)) {
     heading = hasDrafts
       ? t`Categories and drafts are ready`
       : t`Categories are ready`;
@@ -124,6 +147,18 @@ export function StepInboxProcessedView({
         <InboxPreview emails={data.emails} />
       ) : (
         <EmptyIllustration />
+      )}
+
+      {isAiConfigured && isImapProvider(provider) && (
+        <div className="mt-6 flex flex-col items-center gap-3 rounded-xl border bg-card p-4 text-center">
+          <p className="text-pretty text-sm text-muted-foreground">
+            <Trans>
+              Want your older email sorted too? Choose how far back to go. Only
+              unread email is included unless you change it.
+            </Trans>
+          </p>
+          <BulkRunRules />
+        </div>
       )}
 
       <div className="mt-7 flex flex-col items-center gap-3">

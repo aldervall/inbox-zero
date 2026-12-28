@@ -105,6 +105,14 @@ describe("POST /api/user/drafts/[draftId]/attachments/uploads", () => {
     ).resolves.toBeNull();
   });
 
+  it("sends an IMAP file to the direct upload without opening a session", async () => {
+    createEmailProvider.mockResolvedValue({ ...provider, name: "imap" });
+    const response = await start("draft-1", metadata(LARGE_SIZE));
+    await expect(response.json()).resolves.toEqual({ type: "single-request" });
+    expect(provider.startDraftAttachmentUpload).not.toHaveBeenCalled();
+    expect(redisStore.size).toBe(0);
+  });
+
   it("rejects a file small enough for the direct upload", async () => {
     const response = await start(
       "draft-1",

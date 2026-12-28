@@ -59,7 +59,9 @@ vi.mock("@/utils/redis", () => ({
       attempts.counts.set(key, count);
       return count;
     },
-    del: async (key: string) => attempts.counts.delete(key),
+    del: async (...keys: string[]) => {
+      for (const key of keys) attempts.counts.delete(key);
+    },
   },
 }));
 
@@ -168,7 +170,22 @@ describe("mailbox password sign-in", () => {
     mockEnv.AUTH_ALLOWED_EMAIL_DOMAINS = ["allowed.example"];
 
     await expect(signInWithMailbox(credentials)).rejects.toThrow(
-      /not allowed to sign up/,
+      WRONG_PASSWORD,
+    );
+    // Asking would let strangers test passwords for other customers' mailboxes.
+    expect(connectImap).not.toHaveBeenCalled();
+    expectNothingWritten();
+  });
+
+  it("does not open an account with the password of a secondary mailbox", async () => {
+    mockMailbox({
+      userId: "owner",
+      provider: "imap",
+      userEmail: "owner@example.com",
+    });
+
+    await expect(signInWithMailbox(credentials)).rejects.toThrow(
+      ALREADY_LINKED,
     );
     expectNothingWritten();
   });
@@ -176,6 +193,7 @@ describe("mailbox password sign-in", () => {
   it("keeps an existing user signed up before the allowlist changed", async () => {
     mockEnv.AUTH_ALLOWED_EMAIL_DOMAINS = ["allowed.example"];
     mockMailbox({ userId: "owner", provider: "imap" });
+    prisma.user.findUnique.mockResolvedValue({ id: "owner" } as never);
 
     await expect(signInWithMailbox(credentials)).resolves.toMatchObject({
       userId: "owner",
@@ -217,7 +235,7 @@ describe("mailbox password sign-in", () => {
 
   it("locks an address after repeated failures, whatever the client", async () => {
     connectImap.mockRejectedValue(new ImapAuthenticationError());
-    for (let attempt = 0; attempt < 10; attempt++) {
+    for (let attempt = 0; attempt < 50; attempt++) {
       await expect(
         signInWithMailbox({
           ...credentials,
@@ -230,6 +248,29 @@ describe("mailbox password sign-in", () => {
 
     await expect(signInWithMailbox(credentials)).rejects.toThrow(LOCKED_OUT);
     expect(connectImap).not.toHaveBeenCalled();
+  });
+
+  it("lets the owner in while a stranger is locked out of the address", async () => {
+    connectImap.mockRejectedValue(new ImapAuthenticationError());
+    const stranger = (n: number) => ({
+      ...credentials,
+      clientIp: `2001:db8:1:2::${n.toString(16)}`,
+    });
+    for (let attempt = 1; attempt <= 10; attempt++) {
+      await expect(signInWithMailbox(stranger(attempt))).rejects.toThrow(
+        WRONG_PASSWORD,
+      );
+    }
+    await expect(signInWithMailbox(stranger(99))).rejects.toThrow(LOCKED_OUT);
+
+    connectImap.mockResolvedValue({
+      logout: vi.fn().mockResolvedValue(undefined),
+      close: vi.fn(),
+    });
+    mockMailbox({ userId: "owner", provider: "imap" });
+    await expect(signInWithMailbox(credentials)).resolves.toMatchObject({
+      userId: "owner",
+    });
   });
 
   it("locks a client that tries many addresses", async () => {
@@ -327,15 +368,18 @@ describe("connecting a mailbox to a signed-in user", () => {
 function mockMailbox({
   userId,
   provider,
+  userEmail = "person@example.com",
 }: {
   userId: string;
   provider: string;
+  userEmail?: string;
 }) {
   prisma.emailAccount.findUnique.mockResolvedValue({
     id: "mailbox",
     userId,
     accountId: "account",
     account: { provider },
+    user: { email: userEmail },
   } as never);
 }
 

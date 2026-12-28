@@ -3061,6 +3061,26 @@ model ImapMailbox {
   folders  ImapFolder[]
   messages ImapMessage[]
   labels   ImapLabel[]
+  filters  ImapFilter[]
+}
+
+// What to do with future mail from a sender. Applied by this app, because IMAP
+// has no portable server filters.
+model ImapFilter {
+  id        String   @id @default(cuid())
+  // Mail that arrived before this is left alone.
+  createdAt DateTime @default(now())
+  from      String
+  archive   Boolean  @default(false)
+
+  mailboxId String
+  mailbox   ImapMailbox @relation(fields: [mailboxId], references: [emailAccountId], onDelete: Cascade)
+  // An archiving filter outlives its label.
+  labelId   String?
+  label     ImapLabel?  @relation(fields: [labelId], references: [id], onDelete: SetNull)
+
+  @@index([mailboxId])
+  @@index([labelId])
 }
 
 model ImapFolder {
@@ -3131,6 +3151,8 @@ model ImapLabel {
 
   mailboxId String
   mailbox   ImapMailbox @relation(fields: [mailboxId], references: [emailAccountId], onDelete: Cascade)
+
+  filters ImapFilter[]
 
   @@unique([mailboxId, name])
 }

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { draftAttachmentMetadataSchema } from "@/utils/actions/draft-attachments.validation";
 import { composeDraftParams } from "@/utils/actions/mail.validation";
-import { DRAFT_ATTACHMENT_DIRECT_UPLOAD_LIMIT_BYTES } from "@/utils/email/draft-attachment-upload";
+import { getDirectUploadLimitBytes } from "@/utils/email/draft-attachment-upload";
 import type { EmailProvider } from "@/utils/email/types";
 import { SafeError } from "@/utils/error";
 import { withEmailProvider } from "@/utils/middleware";
@@ -33,7 +33,7 @@ export const GET = withEmailProvider(
 );
 
 /**
- * Adds a file smaller than the direct upload limit. The body is the raw file;
+ * Adds a file within the provider's direct upload limit. The body is the raw file;
  * it passes through to the provider and is never stored here. Larger files
  * use an upload session instead, so no request nears the platform body cap.
  */
@@ -52,7 +52,10 @@ export const POST = withEmailProvider(
     });
     const content = await readRequestBytes(
       request,
-      DRAFT_ATTACHMENT_DIRECT_UPLOAD_LIMIT_BYTES - 1,
+      Math.min(
+        metadata.size,
+        getDirectUploadLimitBytes(request.emailProvider.name),
+      ),
     );
     if (!content)
       throw new SafeError("This file couldn't be uploaded. Attach it again.");

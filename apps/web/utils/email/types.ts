@@ -488,6 +488,11 @@ export interface EmailProvider {
     includeSpamTrash?: boolean;
     folder?: "spam" | "trash";
     mailboxSearch?: ProviderMailboxSearch;
+    /**
+     * IMAP searches headers and previews unless this is set, so that a bulk
+     * action matches exactly the mail that was shown.
+     */
+    searchBodies?: boolean;
   }): Promise<{
     messages: ParsedMessage[];
     nextPageToken?: string;

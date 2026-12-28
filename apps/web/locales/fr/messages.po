@@ -108,6 +108,11 @@ msgstr "{0, plural, one {# e-mail traité} other {# e-mails traités}}"
 msgid "{0, plural, one {# email queued} other {# emails queued}}"
 msgstr "{0, plural, one {# e-mail en file d’attente} other {# e-mails en file d’attente}}"
 
+#. placeholder {0}: data.messageCount
+#: components/MailboxSyncStatus.tsx
+msgid "{0, plural, one {# email so far} other {# emails so far}}"
+msgstr "{0, plural, one {# e-mail pour l'instant} other {# e-mails pour l'instant}}"
+
 #. placeholder {0}: sender.value
 #: app/(app)/[emailAccountId]/onboarding/UnsubscribeSuggestionRow.tsx
 msgid "{0, plural, one {# email} other {# emails}}"
@@ -1502,6 +1507,10 @@ msgstr "L’IA décide selon l’e-mail"
 msgid "AI files into these folders and can create subfolders inside them. When none fits, it can create a new folder at the drive root."
 msgstr "L’IA classe dans ces dossiers et peut y créer des sous-dossiers. Si aucun ne convient, elle peut créer un nouveau dossier à la racine du drive."
 
+#: app/(app)/[emailAccountId]/onboarding/StepLabels.tsx
+msgid "AI isn't set up yet. Your choices are saved, and sorting starts once an AI key is added."
+msgstr "L'IA n'est pas encore configurée. Vos choix sont enregistrés et le tri commencera dès qu'une clé d'IA sera ajoutée."
+
 #: app/(app)/[emailAccountId]/onboarding/StepIntent.tsx
 msgid "AI labels emails and drafts replies. Keep using Gmail or Outlook."
 msgstr "L’IA libelle les e-mails et rédige des brouillons de réponse. Continue d’utiliser Gmail ou Outlook."
@@ -1530,6 +1539,10 @@ msgstr "Raison de l’IA"
 #: app/(app)/[emailAccountId]/calendars/CalendarConnections.tsx
 msgid "AI replies based on your real availability"
 msgstr "L’IA répond en fonction de tes vraies disponibilités"
+
+#: app/(app)/[emailAccountId]/onboarding/StepIntent.tsx
+msgid "AI sorts your email into folders and drafts replies. Keep using your current email app."
+msgstr "L'IA classe vos e-mails dans des dossiers et rédige des brouillons de réponse. Gardez votre application de messagerie actuelle."
 
 #: utils/mcp/tool-specs-messages.ts
 msgid "AI writes a short action item from the email"
@@ -3275,6 +3288,10 @@ msgstr "Choisir ce qui s’affiche dans « Tous »"
 #: app/(app)/[emailAccountId]/bulk-archive/BulkArchiveSettingsModal.tsx
 msgid "Choose what happens when you click the action buttons on each category"
 msgstr "Choisis ce qui se passe quand tu cliques sur les boutons d’action de chaque catégorie"
+
+#: app/(app)/[emailAccountId]/onboarding/StepLabels.tsx
+msgid "Choose where each kind of email goes. Folders also show up in your other email apps, while labels only show here."
+msgstr "Choisissez où va chaque type d'e-mail. Les dossiers apparaissent aussi dans vos autres applications de messagerie, les libellés seulement ici."
 
 #: app/(app)/[emailAccountId]/briefs/DeliveryChannelsSetting.tsx
 msgid "Choose where to receive meeting briefings"
@@ -6730,6 +6747,10 @@ msgstr "Bien démarrer avec le bloqueur d’e-mails de prospection"
 msgid "Getting started with Slack and Telegram"
 msgstr "Bien démarrer avec Slack et Telegram"
 
+#: components/MailboxSyncStatus.tsx
+msgid "Getting your email. You can keep going while this runs."
+msgstr "Récupération de vos e-mails. Vous pouvez continuer pendant ce temps."
+
 #: app/(app)/early-access/page.tsx
 msgid "Give us feedback on what features you want to see."
 msgstr "Dis-nous quelles fonctionnalités tu aimerais voir."
@@ -7725,6 +7746,10 @@ msgstr "Les clés créées ici sont limitées au compte de messagerie actuel."
 #: app/(app)/[emailAccountId]/mail/MailSearchFilters.tsx
 msgid "Keywords"
 msgstr "Mots-clés"
+
+#: app/(app)/[emailAccountId]/onboarding/OnboardingCategories.tsx
+msgid "KINDS OF EMAIL"
+msgstr "TYPES D'E-MAILS"
 
 #: app/(app)/[emailAccountId]/assistant/settings/SettingsTab.tsx
 msgid "Knowledge"
@@ -9154,6 +9179,14 @@ msgstr "Nouveau nettoyage"
 #: app/(app)/shared/activity/ConversationActivity.tsx
 msgid "New comment"
 msgstr "Nouveau commentaire"
+
+#: app/(app)/[emailAccountId]/onboarding/StepInboxProcessed.tsx
+msgid "New email is sorted as it arrives. Your latest email may still be on its way."
+msgstr "Les nouveaux e-mails sont triés à leur arrivée. Vos derniers e-mails sont peut-être encore en route."
+
+#: app/(app)/[emailAccountId]/onboarding/StepInboxProcessed.tsx
+msgid "New email is sorted the same way as it arrives."
+msgstr "Les nouveaux e-mails sont triés de la même façon à leur arrivée."
 
 #: lib/shortcuts/registry.ts
 msgid "New message"
@@ -10748,6 +10781,10 @@ msgstr "Onglets de ta boîte de réception lus"
 msgid "Read-only tools are enabled automatically. Other tools stay off until you turn them on."
 msgstr "Les outils en lecture seule sont activés automatiquement. Les autres restent désactivés jusqu'à ce que tu les actives."
 
+#: app/(app)/[emailAccountId]/onboarding/StepMailApp.tsx
+msgid "Read, search, and send your email here. Your other email apps keep working as before, and your folders are the same in all of them."
+msgstr "Lisez, recherchez et envoyez vos e-mails ici. Vos autres applications de messagerie fonctionnent comme avant et vos dossiers sont les mêmes partout."
+
 #: components/assistant-chat/message-part.tsx
 msgid "Reading email..."
 msgstr "Lecture de l'e-mail..."
@@ -10771,6 +10808,10 @@ msgstr "Prêt pour le nettoyage"
 #: app/(app)/[emailAccountId]/clean/ConfirmationStep.tsx
 msgid "Ready to clean up your inbox"
 msgstr "Tout est prêt pour nettoyer ta boîte de réception"
+
+#: app/(app)/[emailAccountId]/onboarding/StepInboxProcessed.tsx
+msgid "Ready to sort your email"
+msgstr "Prêt à trier vos e-mails"
 
 #: app/(app)/[emailAccountId]/onboarding-brief/StepReady.tsx
 msgid "Ready to walk into every meeting prepared?"
@@ -12617,6 +12658,10 @@ msgstr "Un problème est survenu. Réessaie."
 msgid "Sorted automatically"
 msgstr "Trié automatiquement"
 
+#: app/(app)/[emailAccountId]/onboarding/StepInboxProcessed.tsx
+msgid "Sorting starts once an AI key is added. Until then, your email stays where it is."
+msgstr "Le tri commencera dès qu'une clé d'IA sera ajoutée. D'ici là, vos e-mails restent où ils sont."
+
 #: app/(app)/[emailAccountId]/mail/mail-search-query.ts
 #: app/(app)/[emailAccountId]/mail/MailSidebar.tsx
 msgid "Spam"
@@ -13086,6 +13131,10 @@ msgstr "L'action d'intégration n'a pas pu s'exécuter car un champ obligatoire 
 #: app/(app)/[emailAccountId]/assistant/ResultDisplay.tsx
 msgid "The integration isn't connected. Connect it on the Integrations page."
 msgstr "L'intégration n'est pas connectée. Connecte-la sur la page Intégrations."
+
+#: app/(app)/[emailAccountId]/compose/useComposeDraft.ts
+msgid "The local draft will be discarded. A copy may still exist in your Drafts folder."
+msgstr "Le brouillon local sera supprimé. Une copie peut encore exister dans votre dossier Brouillons."
 
 #: app/(app)/[emailAccountId]/compose/useComposeDraft.ts
 msgid "The local draft will be discarded. A mailbox draft may still exist; check Drafts in Gmail or Outlook."
@@ -14463,6 +14512,10 @@ msgstr "Tu veux des alertes dans ton app de chat ? <0>Configure-les sur la page 
 msgid "Want to receive briefs in Slack?"
 msgstr "Tu veux recevoir les briefings dans Slack ?"
 
+#: app/(app)/[emailAccountId]/onboarding/StepInboxProcessed.tsx
+msgid "Want your older email sorted too? Choose how far back to go. Only unread email is included unless you change it."
+msgstr "Vous voulez aussi trier vos anciens e-mails ? Choisissez jusqu'où remonter. Seuls les e-mails non lus sont inclus, sauf si vous modifiez ce réglage."
+
 #: components/PermissionsConsent.tsx
 msgid "We are missing permissions 😔"
 msgstr "Il nous manque des autorisations 😔"
@@ -15084,6 +15137,10 @@ msgid "Your AI Assistant isn't processing emails because all rules are disabled.
 msgstr "Ton assistant IA ne traite pas les e-mails car toutes les règles sont désactivées. Active-les pour commencer."
 
 #: app/(app)/[emailAccountId]/onboarding/StepWelcome.tsx
+msgid "Your AI email assistant. It sorts your email into folders, drafts your replies, and clears out the clutter."
+msgstr "Votre assistant e-mail IA. Il classe vos e-mails dans des dossiers, rédige des brouillons de réponse et élimine le superflu."
+
+#: app/(app)/[emailAccountId]/onboarding/StepWelcome.tsx
 msgid "Your AI email assistant. It sorts your inbox, drafts your replies, and clears out the clutter, right inside Gmail or Outlook."
 msgstr "Votre assistant e-mail IA. Il trie votre boîte de réception, rédige vos réponses et fait le ménage, directement dans Gmail ou Outlook."
 
@@ -15124,6 +15181,10 @@ msgstr "Ton retour nous aide à apprendre"
 #: app/(app)/[emailAccountId]/onboarding/StepEmailsSorted.tsx
 msgid "Your inbox, automatically sorted"
 msgstr "Ta boîte de réception, triée automatiquement"
+
+#: app/(app)/[emailAccountId]/onboarding/StepInboxProcessed.tsx
+msgid "Your latest email is sorted"
+msgstr "Vos derniers e-mails sont triés"
 
 #: app/(app)/license/page.tsx
 msgid "Your license is activated"
@@ -15192,6 +15253,10 @@ msgstr "Ta réponse mettra à jour ton calendrier et préviendra l’organisateu
 #: app/(app)/[emailAccountId]/assistant/settings/PersonalSignatureSetting.tsx
 msgid "Your signature preview will appear here..."
 msgstr "L'aperçu de ta signature apparaîtra ici..."
+
+#: app/(app)/[emailAccountId]/onboarding/StepInboxProcessed.tsx
+msgid "Your sorting choices are saved"
+msgstr "Vos choix de tri sont enregistrés"
 
 #: app/(app)/[emailAccountId]/mail/NewSplitDialog.tsx
 msgid "Your splits"

@@ -1,7 +1,9 @@
 import type { ImapFlow } from "imapflow";
+import chunk from "lodash/chunk";
 import type { ParsedMail } from "mailparser";
 import type { ImapFolder } from "@/generated/prisma/client";
-import { withImapConnection } from "@/utils/imap/client";
+import { MailFolderNotFoundError } from "@/utils/email/not-found-errors";
+import { withImapConnection, withSelectedFolder } from "@/utils/imap/client";
 import { DEFAULT_FOLDER_NAME } from "@/utils/imap/folders";
 import {
   ImapMessageNotFoundError,
@@ -10,9 +12,15 @@ import {
 } from "@/utils/imap/messages";
 import { parseSource } from "@/utils/imap/parse";
 import type { MailServerSettings } from "@/utils/imap/settings";
-import { indexFolders, indexUids } from "@/utils/imap/sync";
+import { forgetFolders, indexFolders, indexUids } from "@/utils/imap/sync";
 import type { OutlookSystemFolder } from "@/utils/outlook/folders";
+import { createScopedLogger } from "@/utils/logger";
 import prisma from "@/utils/prisma";
+
+const logger = createScopedLogger("imap/mailbox");
+
+// Keeps a command below the line length that servers accept.
+const MAX_UIDS_PER_COMMAND = 500;
 
 /** Changes a mailbox on the server and mirrors the result in the index. */
 export class ImapMailboxClient {
@@ -28,7 +36,7 @@ export class ImapMailboxClient {
     const sources = new Map<string, Buffer>();
     for (const [folder, rows] of groupByFolder(messages)) {
       const idByUid = new Map(rows.map((row) => [Number(row.uid), row.id]));
-      await this.inFolder(folder.path, true, async (client) => {
+      await this.inFolder(folder, true, async (client) => {
         for await (const message of client.fetch(
           [...idByUid.keys()].join(","),
           { uid: true, source: true },
@@ -61,7 +69,7 @@ export class ImapMailboxClient {
     const changed = messages.filter((message) => message[field] !== value);
     for (const [folder, rows] of groupByFolder(changed)) {
       const uids = rows.map((row) => Number(row.uid)).join(",");
-      await this.inFolder(folder.path, false, (client) =>
+      await this.inFolder(folder, false, (client) =>
         value
           ? client.messageFlagsAdd(uids, [flag], { uid: true })
           : client.messageFlagsRemove(uids, [flag], { uid: true }),
@@ -74,24 +82,30 @@ export class ImapMailboxClient {
   }
 
   async move(messages: IndexedMessage[], target: ImapFolder) {
-    const moving = messages.filter((row) => row.folderId !== target.id);
-    for (const [folder, rows] of groupByFolder(moving)) {
-      const uids = rows.map((row) => Number(row.uid)).join(",");
+    for (const [, group] of groupByFolder(messages)) {
       // The index is updated before the connection is released, so a waiting
       // sync cannot see the move without it.
-      await this.inFolder(folder.path, false, async (client) => {
-        const result = await client.messageMove(uids, target.path, {
-          uid: true,
-        });
-        if (!result)
-          throw new Error("The mail server refused to move the mail");
-        for (const row of rows) {
-          // Without a reported uid the next sync finds it by its Message-ID.
-          const uid = result.uidMap?.get(Number(row.uid)) ?? null;
-          await prisma.imapMessage.update({
-            where: { id: row.id },
-            data: { folderId: target.id, uid },
-          });
+      await this.connected(async (client) => {
+        // Read again: another action may have moved the mail while this waited.
+        const current = await this.reload(group);
+        for (const [folder, rows] of groupByFolder(current)) {
+          if (folder.id === target.id) continue;
+          const uids = rows.map((row) => Number(row.uid));
+          const uidMap = await withSelectedFolder(
+            client,
+            folder,
+            { readOnly: false },
+            () => moveUids(client, uids, target),
+          );
+          for (const row of rows) {
+            const uid =
+              uidMap?.get(Number(row.uid)) ??
+              (await findUid(client, target.path, row.rfc822MessageId));
+            await prisma.imapMessage.update({
+              where: { id: row.id },
+              data: { folderId: target.id, uid },
+            });
+          }
         }
       });
     }
@@ -99,10 +113,15 @@ export class ImapMailboxClient {
 
   /** Permanently removes a message, for drafts that were sent or replaced. */
   async remove(message: IndexedMessage) {
-    const { folder, uid } = message;
-    if (!folder || uid === null) return;
-    await this.inFolder(folder.path, false, async (client) => {
-      await this.removeUid(client, Number(uid));
+    await this.connected(async (client) => {
+      const [current] = await this.reload([message]);
+      if (!current?.folder || current.uid === null) return;
+      await withSelectedFolder(
+        client,
+        current.folder,
+        { readOnly: false },
+        () => removeUid(client, Number(current.uid)),
+      );
       await prisma.imapMessage.update({
         where: { id: message.id },
         data: { uid: null, deletedAt: new Date() },
@@ -118,8 +137,8 @@ export class ImapMailboxClient {
   ): Promise<IndexedMessage> {
     const folder = await this.getOrCreateRoleFolder(role);
     const uid = await this.connected(async (client) => {
-      const appended = await this.appendRaw(client, folder, raw, flags);
-      await indexUids(client, this.mailboxId, folder, [appended]);
+      const appended = await appendRaw(client, folder, raw, flags);
+      await indexUids(client, this.mailboxId, folder, [appended], logger);
       return appended;
     });
     return prisma.imapMessage.findUniqueOrThrow({
@@ -128,36 +147,67 @@ export class ImapMailboxClient {
     });
   }
 
-  /** Stores a new version of a draft under the id it already has. */
-  async replaceDraft(message: IndexedMessage, raw: Buffer) {
-    const { folder, uid } = message;
-    if (!folder || uid === null) throw new ImapMessageNotFoundError();
+  /**
+   * Stores a new version of a draft under the id it already has. Reading and
+   * replacing are one step, so that two edits cannot undo each other.
+   */
+  async editDraft(
+    draftId: string,
+    edit: (current: ParsedMail) => Promise<Buffer>,
+  ) {
     await this.connected(async (client) => {
-      const newUid = await this.appendRaw(client, folder, raw, [
+      const draft = await prisma.imapMessage.findFirst({
+        where: {
+          id: draftId,
+          mailboxId: this.mailboxId,
+          deletedAt: null,
+          folder: { role: "DRAFT" },
+        },
+        include: messageInclude,
+      });
+      if (!draft?.folder || draft.uid === null) {
+        throw new ImapMessageNotFoundError();
+      }
+      const { folder } = draft;
+      const uid = Number(draft.uid);
+      const source = await withSelectedFolder(
+        client,
+        folder,
+        { readOnly: true },
+        async () =>
+          (await client.fetchOne(
+            String(uid),
+            { source: true },
+            { uid: true },
+          )) || null,
+      );
+      if (!source?.source) throw new ImapMessageNotFoundError();
+      const raw = await edit(await parseSource(source.source));
+
+      const newUid = await appendRaw(client, folder, raw, [
         "\\Draft",
         "\\Seen",
       ]);
-      await indexUids(client, this.mailboxId, folder, [newUid]);
+      await indexUids(client, this.mailboxId, folder, [newUid], logger);
       const next = await prisma.imapMessage.findUniqueOrThrow({
         where: { folderId_uid: { folderId: folder.id, uid: newUid } },
       });
-      await prisma.imapMessage.delete({ where: { id: next.id } });
-      await prisma.imapMessage.update({
-        where: { id: message.id },
-        data: {
-          ...next,
-          id: message.id,
-          threadId: message.threadId,
-          labelIds: message.labelIds,
-          createdAt: message.createdAt,
-        },
-      });
-      const lock = await client.getMailboxLock(folder.path);
-      try {
-        await this.removeUid(client, Number(uid));
-      } finally {
-        lock.release();
-      }
+      await prisma.$transaction([
+        prisma.imapMessage.delete({ where: { id: next.id } }),
+        prisma.imapMessage.update({
+          where: { id: draft.id },
+          data: {
+            ...next,
+            id: draft.id,
+            threadId: draft.threadId,
+            labelIds: draft.labelIds,
+            createdAt: draft.createdAt,
+          },
+        }),
+      ]);
+      await withSelectedFolder(client, folder, { readOnly: false }, () =>
+        removeUid(client, uid),
+      );
     });
   }
 
@@ -270,55 +320,94 @@ export class ImapMailboxClient {
   }
 
   private inFolder<T>(
-    path: string,
+    folder: ImapFolder,
     readOnly: boolean,
     task: (client: ImapFlow) => Promise<T>,
   ) {
-    return this.connected(async (client) => {
-      const lock = await client.getMailboxLock(path, { readOnly });
-      try {
-        return await task(client);
-      } finally {
-        lock.release();
-      }
+    return this.connected((client) =>
+      withSelectedFolder(client, folder, { readOnly }, () => task(client)),
+    );
+  }
+
+  private reload(messages: IndexedMessage[]) {
+    return prisma.imapMessage.findMany({
+      where: {
+        id: { in: messages.map((message) => message.id) },
+        mailboxId: this.mailboxId,
+        deletedAt: null,
+      },
+      include: messageInclude,
     });
   }
+}
 
-  private async appendRaw(
-    client: ImapFlow,
-    folder: ImapFolder,
-    raw: Buffer,
-    flags: string[],
-  ): Promise<number> {
-    const result = await client.append(folder.path, raw, flags);
-    if (!result)
-      throw new Error("The mail server refused to store the message");
-    if (result.uid) return result.uid;
-
-    const { messageId } = await parseSource(raw);
-    const lock = await client.getMailboxLock(folder.path, { readOnly: true });
-    try {
-      const found = await client.search(
-        { header: { "message-id": messageId ?? "" } },
-        { uid: true },
-      );
-      const uid = found ? found.at(-1) : undefined;
-      if (!uid) throw new Error("The stored message could not be found");
-      return uid;
-    } finally {
-      lock.release();
+/** Returns the new uid of each message, if the server reports them. */
+async function moveUids(client: ImapFlow, uids: number[], target: ImapFolder) {
+  const range = uids.join(",");
+  // Without either extension a move ends in an expunge of the whole folder,
+  // which would purge mail that another program marked deleted.
+  const canMove =
+    client.capabilities.has("MOVE") || client.capabilities.has("UIDPLUS");
+  const result = canMove
+    ? await client.messageMove(range, target.path, { uid: true })
+    : await client.messageCopy(range, target.path, { uid: true });
+  if (!result) {
+    const listed = await client.list();
+    if (listed.some(({ path }) => path === target.path)) {
+      throw new Error("The mail server refused to move the mail");
     }
+    // Another mail program removed it since the last sync.
+    await forgetFolders([target.id]);
+    throw new MailFolderNotFoundError(target.id);
   }
+  if (!canMove) {
+    await client.messageFlagsAdd(range, ["\\Deleted"], { uid: true });
+  }
+  return result.uidMap;
+}
 
-  private async removeUid(client: ImapFlow, uid: number) {
-    // Without UIDPLUS a delete also purges whatever other mail happens to be
-    // marked deleted in this folder, so only mark this one.
-    if (client.capabilities.has("UIDPLUS")) {
-      await client.messageDelete(String(uid), { uid: true });
-    } else {
-      await client.messageFlagsAdd(String(uid), ["\\Deleted"], { uid: true });
-    }
+async function appendRaw(
+  client: ImapFlow,
+  folder: ImapFolder,
+  raw: Buffer,
+  flags: string[],
+): Promise<number> {
+  const result = await client.append(folder.path, raw, flags);
+  if (!result) throw new Error("The mail server refused to store the message");
+  if (result.uid) return result.uid;
+  const { messageId } = await parseSource(raw);
+  const uid = await findUid(client, folder.path, messageId);
+  if (!uid) throw new Error("The stored message could not be found");
+  return uid;
+}
+
+// For servers that do not report the uid of mail they stored or moved.
+async function findUid(
+  client: ImapFlow,
+  path: string,
+  messageId: string | null | undefined,
+): Promise<number | null> {
+  if (!messageId) return null;
+  const lock = await client.getMailboxLock(path, { readOnly: true });
+  try {
+    const found = await client.search(
+      { header: { "message-id": messageId } },
+      { uid: true },
+    );
+    return found ? (found.at(-1) ?? null) : null;
+  } finally {
+    lock.release();
   }
+}
+
+async function removeUid(client: ImapFlow, uid: number) {
+  // Without UIDPLUS a delete also purges whatever other mail happens to be
+  // marked deleted in this folder, so only mark this one.
+  const removed = client.capabilities.has("UIDPLUS")
+    ? await client.messageDelete(String(uid), { uid: true })
+    : await client.messageFlagsAdd(String(uid), ["\\Deleted"], { uid: true });
+  if (!removed)
+    throw new Error("The mail server refused to remove the message");
 }
 
 function groupByFolder(messages: IndexedMessage[]) {
@@ -329,5 +418,9 @@ function groupByFolder(messages: IndexedMessage[]) {
     group[1].push(message);
     groups.set(message.folder.id, group);
   }
-  return groups.values();
+  return [...groups.values()].flatMap(([folder, rows]) =>
+    chunk(rows, MAX_UIDS_PER_COMMAND).map(
+      (part): [ImapFolder, IndexedMessage[]] => [folder, part],
+    ),
+  );
 }

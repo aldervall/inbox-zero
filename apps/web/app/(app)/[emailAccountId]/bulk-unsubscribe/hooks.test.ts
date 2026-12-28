@@ -18,9 +18,7 @@ const {
   fetchAllSenderThreadsMock,
   toastErrorMock,
   captureExceptionMock,
-  useAccountMock,
 } = vi.hoisted(() => ({
-  useAccountMock: vi.fn(() => ({ provider: "google" })),
   setSenderStatusActionMock: vi.fn(),
   unsubscribeSenderActionMock: vi.fn(),
   decrementCreditMock: vi.fn(),
@@ -63,10 +61,6 @@ vi.mock("@/utils/actions/mail-bulk-action", () => ({
 
 vi.mock("@/hooks/useProductAnalytics", () => ({
   useProductAnalytics: () => ({ captureAction: vi.fn() }),
-}));
-
-vi.mock("@/providers/EmailAccountProvider", () => ({
-  useAccount: useAccountMock,
 }));
 
 vi.mock("next-safe-action/hooks", () => ({
@@ -119,7 +113,6 @@ const sharedHookArgs = {
 describe("bulk unsubscribe hooks", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    useAccountMock.mockReturnValue({ provider: "google" });
     setSenderStatusActionMock.mockResolvedValue({
       data: { autoArchived: true },
     });
@@ -382,21 +375,6 @@ describe("bulk unsubscribe hooks", () => {
       );
       expect(captureExceptionMock).not.toHaveBeenCalled();
       expect(decrementCreditMock).not.toHaveBeenCalled();
-    });
-
-    it("does not try to block an IMAP sender without an unsubscribe link", async () => {
-      useAccountMock.mockReturnValue({ provider: "imap" });
-      const { result } = renderHook(() =>
-        useBulkUnsubscribe({ ...sharedHookArgs, filter: "all" }),
-      );
-
-      let outcome: Awaited<ReturnType<typeof result.current.onBulkUnsubscribe>>;
-      await act(async () => {
-        outcome = await result.current.onBulkUnsubscribe([getRow()]);
-      });
-
-      expect(outcome!).toEqual(expect.objectContaining({ failureCount: 1 }));
-      expect(setSenderStatusActionMock).not.toHaveBeenCalled();
     });
 
     it("keeps unsubscribing after the SWR provider unmounts mid-run", async () => {

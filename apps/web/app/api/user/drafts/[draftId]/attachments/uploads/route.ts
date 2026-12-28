@@ -8,11 +8,13 @@ import {
   GRAPH_UPLOAD_CHUNK_BYTES,
   usesDirectDraftAttachmentUpload,
 } from "@/utils/email/draft-attachment-upload";
+import { isImapProvider } from "@/utils/email/provider-types";
 import { SafeError } from "@/utils/error";
 import { withEmailProvider } from "@/utils/middleware";
 import { saveDraftAttachmentUpload } from "@/utils/redis/draft-attachment-upload";
 
 export type StartDraftAttachmentUploadResponse =
+  | { type: "single-request" }
   | { type: "provider-url"; uploadUrl: string; chunkBytes: number }
   | {
       type: "gmail-message";
@@ -28,7 +30,8 @@ const paramsSchema = z.object({ draftId: z.string().min(1).max(512) });
  * Opens a provider upload session for a file too large for the direct POST.
  * Outlook hands back a pre-authenticated URL the client uploads to itself;
  * Gmail returns a MIME template the client fills and sends in chunks through
- * the upload's PUT route, which keeps the session URI server-side.
+ * the upload's PUT route, which keeps the session URI server-side. IMAP has no
+ * session, so the client is told to send the file to the direct POST after all.
  */
 export const POST = withEmailProvider(
   "user/drafts/attachments/upload-start",
@@ -41,6 +44,11 @@ export const POST = withEmailProvider(
       throw new SafeError(
         "Files under 3 MiB attach in one request. POST them to the draft's attachments instead.",
       );
+
+    if (isImapProvider(request.emailProvider.name))
+      return NextResponse.json({
+        type: "single-request",
+      } satisfies StartDraftAttachmentUploadResponse);
 
     const upload = await request.emailProvider.startDraftAttachmentUpload(
       draftId,

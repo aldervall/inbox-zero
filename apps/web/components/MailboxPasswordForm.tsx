@@ -16,7 +16,13 @@ import { getActionErrorMessage } from "@/utils/error";
 import { redirectToSafeUrl } from "@/utils/redirect";
 
 /** Connects a mailbox by password. Pass `email` to reconnect that mailbox. */
-export function MailboxPasswordForm({ email }: { email?: string }) {
+export function MailboxPasswordForm({
+  email,
+  nextPath = "/accounts?success=account_created_and_linked",
+}: {
+  email?: string;
+  nextPath?: string;
+}) {
   const { t } = useLingui();
   const {
     register,
@@ -32,9 +38,7 @@ export function MailboxPasswordForm({ email }: { email?: string }) {
     {
       onSuccess: ({ data }) => {
         redirectToSafeUrl(
-          data?.isNewMailbox
-            ? "/accounts?success=account_created_and_linked"
-            : "/accounts?success=tokens_updated",
+          data?.isNewMailbox ? nextPath : "/accounts?success=tokens_updated",
         );
       },
       onError: (error) => {

@@ -9,6 +9,7 @@ import {
   it,
   vi,
 } from "vitest";
+import { ImapProvider } from "@/utils/email/imap";
 import { connectImap, type ImapSettings } from "@/utils/imap/client";
 import { getMailServerSettings, isImapEnabled } from "@/utils/imap/config";
 import { processNewImapMail } from "@/utils/imap/process-new-mail";
@@ -20,6 +21,10 @@ import {
 } from "@/utils/imap/watcher";
 import { createScopedLogger } from "@/utils/logger";
 import prisma from "@/utils/prisma";
+import {
+  setSenderStatus,
+  setSenderStatusWithAutoArchive,
+} from "@/utils/senders/unsubscribe";
 import { processHistoryItem } from "@/utils/webhook/process-history-item";
 
 // Needs the Dovecot from imap-sync.test.ts.
@@ -56,7 +61,10 @@ vi.mock("@/utils/redis", () => ({
     },
   },
 }));
-vi.mock("@/utils/webhook/process-history-item", () => ({
+vi.mock("@/utils/webhook/process-history-item", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("@/utils/webhook/process-history-item")
+  >()),
   processHistoryItem: vi.fn(),
 }));
 vi.mock("@/utils/imap/config", () => ({
@@ -258,6 +266,157 @@ describe.skipIf(!process.env.RUN_DB_TESTS || !port)(
       });
     });
 
+    describe("sender filters", () => {
+      const news = '"News, Daily" <News@Shop.example>';
+      let provider: ImapProvider;
+
+      beforeEach(async () => {
+        await sync();
+        provider = createProvider();
+      });
+
+      it.each([
+        ["with rules", true],
+        ["without rules or an AI key", false],
+      ])("auto-archives and labels only later mail of the sender, %s", async (_name, hasRules) => {
+        if (!hasRules) {
+          await prisma.rule.deleteMany({
+            where: { emailAccountId: mailboxId },
+          });
+          await prisma.user.update({
+            where: { id: userId },
+            data: { aiApiKey: null },
+          });
+        }
+        await append("INBOX", "earlier", news);
+        await sync();
+        await process();
+        vi.mocked(processHistoryItem).mockClear();
+
+        await setSenderStatusWithAutoArchive({
+          emailAccountId: mailboxId,
+          emailProvider: provider,
+          senderEmail: news,
+          status: "AUTO_ARCHIVED",
+          labelName: "Reading",
+        });
+        await append("INBOX", "later", news);
+        await append("INBOX", "lookalike", "daily-news@shop.example");
+        await sync();
+        await process();
+
+        const label = await provider.getLabelByName("Reading");
+        expect(await message("earlier")).toMatchObject({ role: "INBOX" });
+        expect(await message("later")).toEqual({
+          role: "ARCHIVE",
+          seen: false,
+          labelIds: [label?.id],
+        });
+        expect(await message("lookalike")).toMatchObject({ role: "INBOX" });
+        expect(processedSubjects()).toEqual(hasRules ? ["lookalike"] : []);
+        expect(attempts()).toEqual({});
+      });
+
+      it("leaves mail alone that arrived first but is processed later", async () => {
+        await provider.createAutoArchiveFilter({ from: news });
+        await prisma.imapFilter.updateMany({
+          where: { mailboxId },
+          data: { createdAt: new Date(Date.now() + 60_000) },
+        });
+        await append("INBOX", "waiting", news);
+        await sync();
+        await process();
+        expect(await message("waiting")).toMatchObject({ role: "INBOX" });
+        expect(processedSubjects()).toEqual(["waiting"]);
+      });
+
+      it("retries when the mail server refuses the move", async () => {
+        await provider.createAutoArchiveFilter({ from: news });
+        await append("INBOX", "later", news);
+        await sync();
+        const archive = vi
+          .spyOn(ImapProvider.prototype, "archiveMessage")
+          .mockRejectedValueOnce(new Error("Server busy"));
+        await process();
+        expect(await message("later")).toMatchObject({ role: "INBOX" });
+
+        expireAttempts();
+        await process();
+        archive.mockRestore();
+        expect(await message("later")).toMatchObject({ role: "ARCHIVE" });
+        expect(processedSubjects()).toEqual([]);
+        expect(attempts()).toEqual({});
+      });
+
+      it("stops when the user approves the sender again", async () => {
+        const change = (status: "AUTO_ARCHIVED" | "APPROVED") =>
+          setSenderStatusWithAutoArchive({
+            emailAccountId: mailboxId,
+            emailProvider: provider,
+            senderEmail: news,
+            status,
+          });
+        await change("AUTO_ARCHIVED");
+        await change("AUTO_ARCHIVED");
+        expect(await provider.getFiltersList()).toHaveLength(1);
+        await change("APPROVED");
+        expect(await provider.getFiltersList()).toEqual([]);
+
+        await append("INBOX", "wanted", news);
+        await sync();
+        await process();
+        expect(await message("wanted")).toMatchObject({ role: "INBOX" });
+        expect(processedSubjects()).toEqual(["wanted"]);
+      });
+
+      it("labels future mail and still runs the rules on it", async () => {
+        const label = await provider.createLabel("Shops");
+        await provider.createFilter({ from: news, addLabelIds: [label.id] });
+        await append("INBOX", "offer", news);
+        await sync();
+        await process();
+        expect(await message("offer")).toMatchObject({
+          role: "INBOX",
+          labelIds: [label.id],
+        });
+        expect(processedSubjects()).toEqual(["offer"]);
+      });
+
+      it("keeps archiving after the label is deleted, but drops label-only filters", async () => {
+        const label = await provider.createLabel("Shops");
+        await provider.createFilter({ from: news, addLabelIds: [label.id] });
+        await provider.createAutoArchiveFilter({
+          from: news,
+          gmailLabelId: label.id,
+        });
+        await provider.deleteLabel(label.id);
+        expect(await provider.getFiltersList()).toEqual([
+          expect.objectContaining({
+            action: { addLabelIds: [], removeLabelIds: ["INBOX"] },
+          }),
+        ]);
+      });
+
+      it("blocks an unsubscribed sender when there are no rules", async () => {
+        await prisma.rule.deleteMany({ where: { emailAccountId: mailboxId } });
+        await setSenderStatus({
+          emailAccountId: mailboxId,
+          senderEmail: news,
+          status: "UNSUBSCRIBED",
+        });
+        await append("INBOX", "unwanted", news);
+        await append("INBOX", "friend");
+        await sync();
+        await process();
+        expect(await message("unwanted")).toMatchObject({
+          role: "ARCHIVE",
+          seen: true,
+        });
+        expect(await message("friend")).toMatchObject({ role: "INBOX" });
+        expect(processedSubjects()).toEqual([]);
+      });
+    });
+
     describe("watcher", () => {
       let proxy: Awaited<ReturnType<typeof startProxy>>;
 
@@ -364,9 +523,35 @@ describe.skipIf(!process.env.RUN_DB_TESTS || !port)(
       }, 15_000);
     }
 
-    async function append(folder: string, subject: string) {
+    function process() {
+      return processNewImapMail({ emailAccountId: mailboxId, logger });
+    }
+
+    function createProvider() {
+      return new ImapProvider({
+        emailAccountId: mailboxId,
+        email: mailboxId,
+        accessToken: "marker",
+        settings: { imap: settings, smtp: settings },
+        logger,
+      });
+    }
+
+    async function message(subject: string) {
+      const row = await prisma.imapMessage.findFirstOrThrow({
+        where: { mailboxId, subject, deletedAt: null },
+        include: { folder: true },
+      });
+      return { role: row.folder?.role, seen: row.seen, labelIds: row.labelIds };
+    }
+
+    async function append(
+      folder: string,
+      subject: string,
+      from = "Anna <anna@example.org>",
+    ) {
       const content = [
-        "From: Anna <anna@example.org>",
+        `From: ${from}`,
         `To: ${mailboxId}`,
         `Subject: ${subject}`,
         `Message-ID: <${crypto.randomUUID()}@example.org>`,

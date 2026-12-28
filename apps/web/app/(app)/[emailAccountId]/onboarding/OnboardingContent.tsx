@@ -32,11 +32,14 @@ import {
   type StepKey,
 } from "@/app/(app)/[emailAccountId]/onboarding/onboardingFlow";
 import { EmailStatsPreloader } from "@/components/EmailStatsPreloader";
+import { MailboxSyncStatus } from "@/components/MailboxSyncStatus";
 import { StepIntent } from "@/app/(app)/[emailAccountId]/onboarding/StepIntent";
 import { StepMailApp } from "@/app/(app)/[emailAccountId]/onboarding/StepMailApp";
 import type { SignupIntent } from "@/generated/prisma/enums";
 
 interface OnboardingContentProps {
+  /** False when no AI key is set up, so nothing can be sorted yet. */
+  isAiConfigured: boolean;
   signupIntent: SignupIntent | null;
   step?: string;
 }
@@ -44,6 +47,7 @@ interface OnboardingContentProps {
 export function OnboardingContent({
   step,
   signupIntent,
+  isAiConfigured,
 }: OnboardingContentProps) {
   const { emailAccountId, provider, isLoading } = useAccount();
   const { data: rules, isLoading: isRulesLoading } = useRules(emailAccountId);
@@ -51,7 +55,9 @@ export function OnboardingContent({
   useSignUpEvent();
 
   const stepMap: Record<string, (() => React.ReactNode) | undefined> = {
-    [STEP_KEYS.WELCOME]: () => <StepWelcome onNext={onNext} />,
+    [STEP_KEYS.WELCOME]: () => (
+      <StepWelcome provider={provider} onNext={onNext} />
+    ),
     [STEP_KEYS.CHAT]: () => <StepChat onNext={onNext} />,
     [STEP_KEYS.EMAILS_SORTED]: () => <StepEmailsSorted onNext={onNext} />,
     [STEP_KEYS.DRAFT_REPLIES]: () => <StepDraftReplies onNext={onNext} />,
@@ -65,10 +71,15 @@ export function OnboardingContent({
     ),
     [STEP_KEYS.COMPANY_SIZE]: () => <StepCompanySize onNext={onNext} />,
     [STEP_KEYS.HOW_YOU_HEARD]: () => <StepHowYouHeard onNext={onNext} />,
-    [STEP_KEYS.INTENT]: () => <StepIntent onIntentSaved={onIntentSaved} />,
-    [STEP_KEYS.EMAIL_APP]: () => <StepMailApp onNext={onNext} />,
+    [STEP_KEYS.INTENT]: () => (
+      <StepIntent provider={provider} onIntentSaved={onIntentSaved} />
+    ),
+    [STEP_KEYS.EMAIL_APP]: () => (
+      <StepMailApp provider={provider} onNext={onNext} />
+    ),
     [STEP_KEYS.LABELS]: () => (
       <StepLabels
+        isAiConfigured={isAiConfigured}
         provider={provider}
         emailAccountId={emailAccountId}
         onNext={onNext}
@@ -84,7 +95,9 @@ export function OnboardingContent({
     [STEP_KEYS.CUSTOM_RULES]: () => (
       <StepCustomRules provider={provider} onNext={onNext} />
     ),
-    [STEP_KEYS.INBOX_PROCESSED]: () => <StepInboxProcessed onNext={onNext} />,
+    [STEP_KEYS.INBOX_PROCESSED]: () => (
+      <StepInboxProcessed isAiConfigured={isAiConfigured} onNext={onNext} />
+    ),
   };
 
   const getVisibleStepKeys = (intent: SignupIntent | null) =>
@@ -196,7 +209,7 @@ export function OnboardingContent({
   };
 
   useEffect(() => {
-    if (clampedStep !== 1 || data?.personaAnalysis) return;
+    if (!isAiConfigured || clampedStep !== 1 || data?.personaAnalysis) return;
 
     let disposed = false;
     analyzePersonaAction(emailAccountId)
@@ -211,7 +224,13 @@ export function OnboardingContent({
     return () => {
       disposed = true;
     };
-  }, [clampedStep, emailAccountId, data?.personaAnalysis, mutate]);
+  }, [
+    clampedStep,
+    emailAccountId,
+    data?.personaAnalysis,
+    isAiConfigured,
+    mutate,
+  ]);
 
   const renderStep = steps[currentStepIndex] || steps[0];
 
@@ -225,6 +244,7 @@ export function OnboardingContent({
       {/* Start ingesting provider email stats into the database early so the
           bulk-unsubscribe step's stats query has data by the time it runs */}
       <EmailStatsPreloader />
+      <MailboxSyncStatus className="fixed inset-x-4 bottom-4 z-20 mx-auto w-fit rounded-full border shadow-sm" />
       {renderStep ? renderStep() : null}
     </>
   );

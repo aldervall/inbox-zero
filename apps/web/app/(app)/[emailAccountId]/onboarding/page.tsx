@@ -14,6 +14,7 @@ import { auth } from "@/utils/auth";
 import prisma from "@/utils/prisma";
 import { BRAND_NAME, getBrandTitle } from "@/utils/branding";
 import { initLingui } from "@/utils/i18n/server";
+import { getResolvedDeploymentRolePrimaryModelEntry } from "@/utils/llms/model";
 
 export const maxDuration = 300;
 
@@ -52,9 +53,15 @@ export default async function OnboardingPage(props: {
   const user = session?.user
     ? await prisma.user.findUnique({
         where: { id: session.user.id },
-        select: { signupIntent: true },
+        select: {
+          signupIntent: true,
+          aiApiKey: true,
+        },
       })
     : null;
+  const isAiConfigured =
+    Boolean(user?.aiApiKey) ||
+    getResolvedDeploymentRolePrimaryModelEntry("default") !== null;
 
   return (
     <>
@@ -64,7 +71,11 @@ export default async function OnboardingPage(props: {
       <ConversionAnalyticsScript />
       <OnboardingPermissionsGate step={step}>
         <Suspense>
-          <Onboarding step={step} signupIntent={user?.signupIntent ?? null} />
+          <Onboarding
+            step={step}
+            signupIntent={user?.signupIntent ?? null}
+            isAiConfigured={isAiConfigured}
+          />
         </Suspense>
       </OnboardingPermissionsGate>
     </>

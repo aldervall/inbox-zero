@@ -108,6 +108,11 @@ msgstr "{0, plural, other {已处理 # 封邮件}}"
 msgid "{0, plural, one {# email queued} other {# emails queued}}"
 msgstr "{0, plural, other {# 封邮件已排队}}"
 
+#. placeholder {0}: data.messageCount
+#: components/MailboxSyncStatus.tsx
+msgid "{0, plural, one {# email so far} other {# emails so far}}"
+msgstr "{0, plural, other {目前 # 封邮件}}"
+
 #. placeholder {0}: sender.value
 #: app/(app)/[emailAccountId]/onboarding/UnsubscribeSuggestionRow.tsx
 msgid "{0, plural, one {# email} other {# emails}}"
@@ -1502,6 +1507,10 @@ msgstr "AI 根据邮件决定"
 msgid "AI files into these folders and can create subfolders inside them. When none fits, it can create a new folder at the drive root."
 msgstr "AI 会将文件归入这些文件夹，并可在其中创建子文件夹。如果没有合适的文件夹，它可以在云盘根目录创建新文件夹。"
 
+#: app/(app)/[emailAccountId]/onboarding/StepLabels.tsx
+msgid "AI isn't set up yet. Your choices are saved, and sorting starts once an AI key is added."
+msgstr "AI 尚未设置。您的选择会被保存，添加 AI 密钥后将开始整理。"
+
 #: app/(app)/[emailAccountId]/onboarding/StepIntent.tsx
 msgid "AI labels emails and drafts replies. Keep using Gmail or Outlook."
 msgstr "AI 为邮件加标签并起草回复。你可以继续使用 Gmail 或 Outlook。"
@@ -1530,6 +1539,10 @@ msgstr "AI 原因"
 #: app/(app)/[emailAccountId]/calendars/CalendarConnections.tsx
 msgid "AI replies based on your real availability"
 msgstr "AI 根据你的实际空闲时间回复"
+
+#: app/(app)/[emailAccountId]/onboarding/StepIntent.tsx
+msgid "AI sorts your email into folders and drafts replies. Keep using your current email app."
+msgstr "AI 将邮件整理到文件夹并起草回复。您可以继续使用当前的邮件应用。"
 
 #: utils/mcp/tool-specs-messages.ts
 msgid "AI writes a short action item from the email"
@@ -3275,6 +3288,10 @@ msgstr "选择“全部”中显示的内容"
 #: app/(app)/[emailAccountId]/bulk-archive/BulkArchiveSettingsModal.tsx
 msgid "Choose what happens when you click the action buttons on each category"
 msgstr "选择点击每个分类上的操作按钮时执行什么"
+
+#: app/(app)/[emailAccountId]/onboarding/StepLabels.tsx
+msgid "Choose where each kind of email goes. Folders also show up in your other email apps, while labels only show here."
+msgstr "选择每类邮件的去向。文件夹也会显示在您的其他邮件应用中，标签仅在此处显示。"
 
 #: app/(app)/[emailAccountId]/briefs/DeliveryChannelsSetting.tsx
 msgid "Choose where to receive meeting briefings"
@@ -6730,6 +6747,10 @@ msgstr "冷邮件拦截器入门"
 msgid "Getting started with Slack and Telegram"
 msgstr "Slack 和 Telegram 入门"
 
+#: components/MailboxSyncStatus.tsx
+msgid "Getting your email. You can keep going while this runs."
+msgstr "正在获取您的邮件。您可以同时继续操作。"
+
 #: app/(app)/early-access/page.tsx
 msgid "Give us feedback on what features you want to see."
 msgstr "告诉我们你希望看到哪些功能。"
@@ -7725,6 +7746,10 @@ msgstr "在此创建的密钥仅限于当前收件箱账号。"
 #: app/(app)/[emailAccountId]/mail/MailSearchFilters.tsx
 msgid "Keywords"
 msgstr "关键词"
+
+#: app/(app)/[emailAccountId]/onboarding/OnboardingCategories.tsx
+msgid "KINDS OF EMAIL"
+msgstr "邮件类型"
 
 #: app/(app)/[emailAccountId]/assistant/settings/SettingsTab.tsx
 msgid "Knowledge"
@@ -9154,6 +9179,14 @@ msgstr "新建清理"
 #: app/(app)/shared/activity/ConversationActivity.tsx
 msgid "New comment"
 msgstr "新评论"
+
+#: app/(app)/[emailAccountId]/onboarding/StepInboxProcessed.tsx
+msgid "New email is sorted as it arrives. Your latest email may still be on its way."
+msgstr "新邮件到达时会自动整理。您的最新邮件可能仍在获取中。"
+
+#: app/(app)/[emailAccountId]/onboarding/StepInboxProcessed.tsx
+msgid "New email is sorted the same way as it arrives."
+msgstr "新邮件到达时会以相同方式整理。"
 
 #: lib/shortcuts/registry.ts
 msgid "New message"
@@ -10748,6 +10781,10 @@ msgstr "阅读你的拆分收件箱"
 msgid "Read-only tools are enabled automatically. Other tools stay off until you turn them on."
 msgstr "只读工具会自动启用。其他工具保持关闭，直到你手动开启。"
 
+#: app/(app)/[emailAccountId]/onboarding/StepMailApp.tsx
+msgid "Read, search, and send your email here. Your other email apps keep working as before, and your folders are the same in all of them."
+msgstr "在这里阅读、搜索和发送邮件。您的其他邮件应用照常工作，所有应用中的文件夹都相同。"
+
 #: components/assistant-chat/message-part.tsx
 msgid "Reading email..."
 msgstr "正在读取邮件..."
@@ -10771,6 +10808,10 @@ msgstr "准备好清理了"
 #: app/(app)/[emailAccountId]/clean/ConfirmationStep.tsx
 msgid "Ready to clean up your inbox"
 msgstr "准备好清理你的收件箱了"
+
+#: app/(app)/[emailAccountId]/onboarding/StepInboxProcessed.tsx
+msgid "Ready to sort your email"
+msgstr "已准备好整理您的邮件"
 
 #: app/(app)/[emailAccountId]/onboarding-brief/StepReady.tsx
 msgid "Ready to walk into every meeting prepared?"
@@ -12617,6 +12658,10 @@ msgstr "出了点问题。请重试。"
 msgid "Sorted automatically"
 msgstr "已自动分类"
 
+#: app/(app)/[emailAccountId]/onboarding/StepInboxProcessed.tsx
+msgid "Sorting starts once an AI key is added. Until then, your email stays where it is."
+msgstr "添加 AI 密钥后将开始整理。在此之前，邮件会保留在原位。"
+
 #: app/(app)/[emailAccountId]/mail/mail-search-query.ts
 #: app/(app)/[emailAccountId]/mail/MailSidebar.tsx
 msgid "Spam"
@@ -13086,6 +13131,10 @@ msgstr "由于必填字段为空，集成操作无法运行。"
 #: app/(app)/[emailAccountId]/assistant/ResultDisplay.tsx
 msgid "The integration isn't connected. Connect it on the Integrations page."
 msgstr "该集成尚未连接。请在集成页面进行连接。"
+
+#: app/(app)/[emailAccountId]/compose/useComposeDraft.ts
+msgid "The local draft will be discarded. A copy may still exist in your Drafts folder."
+msgstr "本地草稿将被丢弃。您的草稿文件夹中可能仍有副本。"
 
 #: app/(app)/[emailAccountId]/compose/useComposeDraft.ts
 msgid "The local draft will be discarded. A mailbox draft may still exist; check Drafts in Gmail or Outlook."
@@ -14463,6 +14512,10 @@ msgstr "想在聊天应用中收到提醒？<0>前往频道页面进行配置</0
 msgid "Want to receive briefs in Slack?"
 msgstr "想在 Slack 中接收简报？"
 
+#: app/(app)/[emailAccountId]/onboarding/StepInboxProcessed.tsx
+msgid "Want your older email sorted too? Choose how far back to go. Only unread email is included unless you change it."
+msgstr "也想整理较早的邮件吗？请选择要追溯多久。除非您更改设置，否则仅包含未读邮件。"
+
 #: components/PermissionsConsent.tsx
 msgid "We are missing permissions 😔"
 msgstr "我们缺少权限 😔"
@@ -15084,6 +15137,10 @@ msgid "Your AI Assistant isn't processing emails because all rules are disabled.
 msgstr "你的 AI 助手没有处理邮件，因为所有规则都已停用。请启用规则以开始使用。"
 
 #: app/(app)/[emailAccountId]/onboarding/StepWelcome.tsx
+msgid "Your AI email assistant. It sorts your email into folders, drafts your replies, and clears out the clutter."
+msgstr "您的 AI 邮件助手。它会将邮件整理到文件夹、起草回复并清理杂乱邮件。"
+
+#: app/(app)/[emailAccountId]/onboarding/StepWelcome.tsx
 msgid "Your AI email assistant. It sorts your inbox, drafts your replies, and clears out the clutter, right inside Gmail or Outlook."
 msgstr "你的 AI 邮件助手。它会整理收件箱、起草回复并清理杂乱邮件，直接在 Gmail 或 Outlook 中使用。"
 
@@ -15124,6 +15181,10 @@ msgstr "你的反馈帮助我们不断学习"
 #: app/(app)/[emailAccountId]/onboarding/StepEmailsSorted.tsx
 msgid "Your inbox, automatically sorted"
 msgstr "你的收件箱，自动分类"
+
+#: app/(app)/[emailAccountId]/onboarding/StepInboxProcessed.tsx
+msgid "Your latest email is sorted"
+msgstr "您的最新邮件已整理"
 
 #: app/(app)/license/page.tsx
 msgid "Your license is activated"
@@ -15192,6 +15253,10 @@ msgstr "你的回复将更新你的日历并通知组织者。"
 #: app/(app)/[emailAccountId]/assistant/settings/PersonalSignatureSetting.tsx
 msgid "Your signature preview will appear here..."
 msgstr "你的签名预览将显示在这里..."
+
+#: app/(app)/[emailAccountId]/onboarding/StepInboxProcessed.tsx
+msgid "Your sorting choices are saved"
+msgstr "您的整理选择已保存"
 
 #: app/(app)/[emailAccountId]/mail/NewSplitDialog.tsx
 msgid "Your splits"

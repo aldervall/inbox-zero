@@ -46,6 +46,13 @@ export function findSenderLabelFilters(
   });
 }
 
+export function findSenderFilters<T extends EmailFilter>(
+  filters: T[],
+  fromEmail: string,
+): T[] {
+  return filters.filter((filter) => filterMatchesSender(filter, fromEmail));
+}
+
 /**
  * Returns every match, because a sender can end up with more than one rule: for
  * example re-applying auto archive with a label adds a second one alongside the
@@ -73,6 +80,23 @@ export async function getNewsletterStatuses({
     select: { email: true, status: true },
   });
   return userNewsletters;
+}
+
+/** Whether any sender's future mail must be handled without rules or AI. */
+export async function hasBlockingSenders({
+  emailAccountId,
+  provider,
+}: {
+  emailAccountId: string;
+  provider: EmailProvider;
+}) {
+  const filters = await provider.getFiltersList();
+  if (filters.length > 0) return true;
+  const unsubscribed = await prisma.newsletter.findFirst({
+    where: { emailAccountId, status: NewsletterStatus.UNSUBSCRIBED },
+    select: { id: true },
+  });
+  return Boolean(unsubscribed);
 }
 
 export function createSenderFilterLookup(
@@ -169,6 +193,7 @@ function isAutoArchiveFilter(filter: EmailFilter, provider: EmailProvider) {
     case "google":
       return isGmailAutoArchiveFilter(filter);
     case "microsoft":
+    case "imap":
       return isOutlookAutoArchiveFilter(filter);
     default:
       return false;
@@ -184,7 +209,7 @@ function isGmailAutoArchiveFilter(filter: EmailFilter): boolean {
 }
 
 function isOutlookAutoArchiveFilter(filter: EmailFilter): boolean {
-  // For Outlook: check if it moves to archive folder (removeLabelIds contains "INBOX")
+  // For Outlook and IMAP: check if it moves to archive folder (removeLabelIds contains "INBOX")
   return Boolean(filter.action?.removeLabelIds?.includes("INBOX"));
 }
 

@@ -153,19 +153,7 @@ export async function processHistoryItem(
     // auto-categorization) and existing rule execution in parallel.
     const email = canonicalizeEmailAddress(parsedMessage.headers.from);
     const [senderRecords, hasExistingRule] = await Promise.all([
-      email
-        ? prisma.newsletter.findMany({
-            where: {
-              emailAccountId,
-              email: { equals: email, mode: "insensitive" },
-            },
-            select: {
-              id: true,
-              status: true,
-              categoryId: true,
-            },
-          })
-        : [],
+      getSenderRecords({ emailAccountId, email }),
       actualThreadId && hasAutomationRules && hasAiAccess
         ? prisma.executedRule.findFirst({
             where: {
@@ -178,20 +166,13 @@ export async function processHistoryItem(
         : null,
     ]);
 
-    const unsubscribedSender = senderRecords.find(
-      (record) => record.status === NewsletterStatus.UNSUBSCRIBED,
-    );
-
-    if (unsubscribedSender) {
-      await provider.blockUnsubscribedEmail(messageId);
-      logger.info("Skipping. Blocked unsubscribed email.", {
-        senderId: unsubscribedSender.id,
-        receivedAt: Number.isFinite(receivedAt.getTime())
-          ? receivedAt.toISOString()
-          : null,
-      });
-      return;
-    }
+    const isBlocked = await blockUnsubscribedSender({
+      provider,
+      message: parsedMessage,
+      senderRecords,
+      logger,
+    });
+    if (isBlocked) return;
 
     try {
       await sendOtpPushNotification({
@@ -382,4 +363,77 @@ export async function processHistoryItem(
     });
     throw error;
   }
+}
+
+/**
+ * Archives mail from a sender the user unsubscribed from. The shared processor
+ * does this itself. Call it where the processor does not run, for example
+ * because the user has no rules.
+ */
+export async function blockIfUnsubscribed({
+  provider,
+  message,
+  emailAccountId,
+  logger,
+}: {
+  provider: EmailProvider;
+  message: ParsedMessage;
+  emailAccountId: string;
+  logger: Logger;
+}) {
+  return blockUnsubscribedSender({
+    provider,
+    message,
+    senderRecords: await getSenderRecords({
+      emailAccountId,
+      email: canonicalizeEmailAddress(message.headers.from),
+    }),
+    logger,
+  });
+}
+
+async function getSenderRecords({
+  emailAccountId,
+  email,
+}: {
+  emailAccountId: string;
+  email: string;
+}) {
+  if (!email) return [];
+  return prisma.newsletter.findMany({
+    where: {
+      emailAccountId,
+      email: { equals: email, mode: "insensitive" },
+    },
+    select: { id: true, status: true, categoryId: true },
+  });
+}
+
+async function blockUnsubscribedSender({
+  provider,
+  message,
+  senderRecords,
+  logger,
+}: {
+  provider: EmailProvider;
+  message: ParsedMessage;
+  senderRecords: Awaited<ReturnType<typeof getSenderRecords>>;
+  logger: Logger;
+}) {
+  const sender = senderRecords.find(
+    (record) => record.status === NewsletterStatus.UNSUBSCRIBED,
+  );
+  if (!sender) return false;
+
+  await provider.blockUnsubscribedEmail(message.id);
+  const receivedAt = internalDateToDate(message.internalDate, {
+    fallbackToNow: false,
+  });
+  logger.info("Skipping. Blocked unsubscribed email.", {
+    senderId: sender.id,
+    receivedAt: Number.isFinite(receivedAt.getTime())
+      ? receivedAt.toISOString()
+      : null,
+  });
+  return true;
 }

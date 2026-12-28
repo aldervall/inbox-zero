@@ -11,6 +11,7 @@ import {
   MAIL_SIDEBAR_WIDTH_COOKIE,
 } from "@/app/(app)/[emailAccountId]/mail/panel-widths";
 import { env } from "@/env";
+import { MailboxSyncStatus } from "@/components/MailboxSyncStatus";
 import { ShortcutsProvider } from "@/lib/shortcuts/ShortcutsProvider";
 import { MAIL_SHORTCUT_SCOPES } from "@/lib/shortcuts/registry";
 import { parsePanelWidthCookie } from "@/utils/panel-width";
@@ -45,6 +46,7 @@ export default async function MailLayout({
     <ShortcutsProvider scopes={MAIL_SHORTCUT_SCOPES}>
       <MailThemeScope />
       <DeploymentUpdateNotice />
+      <MailboxSyncStatus className="fixed inset-x-4 bottom-4 z-20 mx-auto w-fit rounded-full border shadow-sm" />
       {/* `contents` so the variables inherit without joining the flex layout. */}
       <div
         className="contents"

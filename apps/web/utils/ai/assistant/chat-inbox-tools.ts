@@ -8,6 +8,7 @@ import { posthogCaptureEvent } from "@/utils/posthog";
 import { createEmailProvider } from "@/utils/email/provider";
 import {
   isGoogleProvider,
+  isImapProvider,
   isMicrosoftProvider,
 } from "@/utils/email/provider-types";
 import {
@@ -635,6 +636,7 @@ const gmailSearchInboxTool = ({
             query,
             maxResults: limit ?? SEARCH_INBOX_MAX_RESULTS,
             pageToken: page?.pageToken,
+            ...(isImapProvider(emailProvider.name) && { searchBodies: true }),
           }),
           getLabelsForSearchResults({ emailProvider, logger }),
         ]);

@@ -1,5 +1,5 @@
 import { DEFAULT_COLD_EMAIL_PROMPT } from "@/utils/cold-email/prompt";
-import { isMicrosoftProvider } from "@/utils/email/provider-types";
+import { hasMailFolders } from "@/utils/email-folders";
 import { ActionType, SystemType } from "@/generated/prisma/enums";
 import { env } from "@/env";
 
@@ -31,7 +31,7 @@ const ruleConfig: Record<
     draftReply?: boolean;
     runOnThreads: boolean;
     categoryAction: "label" | "label_archive" | "move_folder";
-    categoryActionMicrosoft?: "move_folder";
+    categoryActionWithFolders?: "move_folder";
     tooltipText: string;
     shouldLearn: boolean;
     /**
@@ -99,7 +99,7 @@ const ruleConfig: Record<
     label: "Newsletter",
     runOnThreads: false,
     categoryAction: "label",
-    categoryActionMicrosoft: "move_folder",
+    categoryActionWithFolders: "move_folder",
     tooltipText: "Newsletters, blogs, and publications",
     shouldLearn: true,
   },
@@ -110,7 +110,7 @@ const ruleConfig: Record<
     label: "Marketing",
     runOnThreads: false,
     categoryAction: "label_archive",
-    categoryActionMicrosoft: "move_folder",
+    categoryActionWithFolders: "move_folder",
     tooltipText: "Promotional emails about sales and offers",
     shouldLearn: true,
   },
@@ -131,7 +131,7 @@ const ruleConfig: Record<
     label: "Receipt",
     runOnThreads: false,
     categoryAction: "label",
-    categoryActionMicrosoft: "move_folder",
+    categoryActionWithFolders: "move_folder",
     tooltipText: "Invoices, receipts, and payments",
     shouldLearn: true,
   },
@@ -145,7 +145,7 @@ const ruleConfig: Record<
     label: "Notification",
     runOnThreads: false,
     categoryAction: "label",
-    categoryActionMicrosoft: "move_folder",
+    categoryActionWithFolders: "move_folder",
     tooltipText: "Alerts, status updates, and system messages",
     shouldLearn: true,
   },
@@ -165,7 +165,7 @@ const ruleConfig: Record<
     label: "Cold Email",
     runOnThreads: false,
     categoryAction: "label_archive",
-    categoryActionMicrosoft: "move_folder",
+    categoryActionWithFolders: "move_folder",
     tooltipText:
       "Unsolicited sales pitches and cold emails. We'll never block someone that's emailed you before",
     shouldLearn: true,
@@ -216,8 +216,8 @@ export function isEligibleForClassificationFeedback(
 export function getCategoryAction(systemType: SystemType, provider: string) {
   const config = getRuleConfig(systemType);
 
-  if (isMicrosoftProvider(provider)) {
-    return config.categoryActionMicrosoft || config.categoryAction;
+  if (hasMailFolders(provider)) {
+    return config.categoryActionWithFolders || config.categoryAction;
   }
 
   return config.categoryAction;

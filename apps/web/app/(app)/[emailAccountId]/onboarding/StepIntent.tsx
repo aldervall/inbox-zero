@@ -11,6 +11,7 @@ import { IconCircle } from "@/app/(app)/[emailAccountId]/onboarding/IconCircle";
 import { OnboardingWrapper } from "@/app/(app)/[emailAccountId]/onboarding/OnboardingWrapper";
 import { toastError } from "@/components/Toast";
 import { saveSignupIntentAction } from "@/utils/actions/onboarding";
+import { isImapProvider } from "@/utils/email/provider-types";
 import { getActionErrorMessage } from "@/utils/error";
 import { BRAND_NAME } from "@/utils/branding";
 import type { SignupIntent } from "@/generated/prisma/enums";
@@ -41,9 +42,13 @@ const options: {
   },
 ];
 
+const IMAP_ASSISTANT_DESCRIPTION = msg`AI sorts your email into folders and drafts replies. Keep using your current email app.`;
+
 export function StepIntent({
+  provider,
   onIntentSaved,
 }: {
+  provider: string;
   onIntentSaved: (intent: SignupIntent) => void;
 }) {
   const { i18n } = useLingui();
@@ -84,7 +89,11 @@ export function StepIntent({
             <div>
               <div className="font-medium">{i18n._(option.title)}</div>
               <div className="text-pretty text-sm text-muted-foreground">
-                {i18n._(option.description)}
+                {i18n._(
+                  option.intent === "AI_ASSISTANT" && isImapProvider(provider)
+                    ? IMAP_ASSISTANT_DESCRIPTION
+                    : option.description,
+                )}
               </div>
             </div>
           </button>

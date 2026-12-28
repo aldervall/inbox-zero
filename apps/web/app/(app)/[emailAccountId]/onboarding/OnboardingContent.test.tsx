@@ -30,6 +30,9 @@ vi.mock("./useCompleteOnboarding", () => ({
 vi.mock("@/components/EmailStatsPreloader", () => ({
   EmailStatsPreloader: () => null,
 }));
+vi.mock("@/components/MailboxSyncStatus", () => ({
+  MailboxSyncStatus: () => null,
+}));
 vi.mock("./StepWho", () => ({ StepWho: () => null }));
 vi.mock("./StepChat", () => ({ StepChat: () => null }));
 vi.mock("./StepEmailsSorted", () => ({ StepEmailsSorted: () => null }));
@@ -53,7 +56,9 @@ describe("onboarding persona analysis", () => {
   it("does not access the disposed cache when analysis finishes after navigation", async () => {
     const analysis = Promise.withResolvers<void>();
     mocks.analyzePersona.mockReturnValue(analysis.promise);
-    const { unmount } = render(<OnboardingContent signupIntent={null} />);
+    const { unmount } = render(
+      <OnboardingContent isAiConfigured signupIntent={null} />,
+    );
     expect(mocks.analyzePersona).toHaveBeenCalledWith("account-test");
 
     unmount();
@@ -62,10 +67,16 @@ describe("onboarding persona analysis", () => {
     expect(mocks.mutate).not.toHaveBeenCalled();
   });
 
+  it("does not ask for an analysis when no AI key is set up", () => {
+    render(<OnboardingContent isAiConfigured={false} signupIntent={null} />);
+
+    expect(mocks.analyzePersona).not.toHaveBeenCalled();
+  });
+
   it("refreshes persona data when analysis finishes while onboarding is mounted", async () => {
     const analysis = Promise.withResolvers<void>();
     mocks.analyzePersona.mockReturnValue(analysis.promise);
-    render(<OnboardingContent signupIntent={null} />);
+    render(<OnboardingContent isAiConfigured signupIntent={null} />);
 
     await act(async () => analysis.resolve());
 

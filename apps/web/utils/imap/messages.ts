@@ -20,6 +20,12 @@ export type IndexedMessage = Prisma.ImapMessageGetPayload<{
 
 type Where = Prisma.ImapMessageWhereInput;
 
+/**
+ * Looks up which messages hold a word in their body. "anything" drops the
+ * condition, to find the messages for which only the body has to be checked.
+ */
+export type MatchBody = (term: string) => string[] | "anything" | undefined;
+
 /** Shares the code every "message is gone" check in the app already handles. */
 export class ImapMessageNotFoundError extends Error {
   readonly code = "ErrorItemNotFound";
@@ -96,7 +102,8 @@ export function addressIs(field: "from" | "to" | "cc", value: string): Where {
   return {
     OR: [
       contains(`<${address}>`),
-      { [field]: { equals: address, mode: "insensitive" } },
+      // Compiles to ILIKE, so it needs escaping as well.
+      { [field]: { equals: escapeLike(address), mode: "insensitive" } },
       {
         [field]: { startsWith: escapeLike(`${address},`), mode: "insensitive" },
       },
@@ -137,12 +144,13 @@ export function labelWhere(labelId: string): Where {
 export function threadsWhere(
   query: ThreadsQuery | undefined,
   labelIdByName: (name: string) => string | undefined,
+  matchBody?: MatchBody,
 ): Where {
   if (!query) return notInRole("TRASH", "SPAM");
   const and: Where[] = [];
   if (query.folderId) and.push({ folderId: query.folderId });
   else and.push(typeWhere(query.type));
-  if (query.q) and.push(searchWhere(query.q, labelIdByName));
+  if (query.q) and.push(searchWhere(query.q, labelIdByName, matchBody));
   if (query.fromEmail) and.push(addressIs("from", query.fromEmail));
   if (query.toEmail) and.push(sentTo(query.toEmail));
   if (query.labelId) and.push(labelWhere(query.labelId));
@@ -173,7 +181,10 @@ export function threadsWhere(
   return { AND: and };
 }
 
-export function mailboxSearchWhere(search: ProviderMailboxSearch): Where {
+export function mailboxSearchWhere(
+  search: ProviderMailboxSearch,
+  matchBody?: MatchBody,
+): Where {
   const and: Where[] = [];
   switch (search.mailbox) {
     case "all":
@@ -187,7 +198,11 @@ export function mailboxSearchWhere(search: ProviderMailboxSearch): Where {
   }
   if (search.text) {
     const { field, value } = search.text as { field: string; value: string };
-    and.push(field === "any" ? textWhere(value) : fieldWhere(field, value));
+    and.push(
+      field === "subject"
+        ? fieldWhere(field, value)
+        : textWhere(value, matchBody),
+    );
   }
   if (search.read !== undefined) and.push({ seen: search.read });
   if (search.starred !== undefined) and.push({ flagged: search.starred });
@@ -206,6 +221,7 @@ export function mailboxSearchWhere(search: ProviderMailboxSearch): Where {
 export function searchWhere(
   query: string,
   labelIdByName: (name: string) => string | undefined,
+  matchBody?: MatchBody,
 ): Where {
   const and: Where[] = [];
   for (const token of tokenizeSearchQuery(query)) {
@@ -213,7 +229,10 @@ export function searchWhere(
     if (!value) continue;
     const where =
       operatorWhere(operator, value, labelIdByName) ??
-      textWhere(operator ? token.replace(/^-/, "") : value);
+      textWhere(
+        operator ? token.replace(/^-/, "") : value,
+        excluded ? undefined : matchBody,
+      );
     and.push(excluded ? { NOT: where } : where);
   }
   return { AND: and };
@@ -314,7 +333,9 @@ function fieldWhere(field: string, value: string): Where {
   }
 }
 
-function textWhere(value: string): Where {
+function textWhere(value: string, matchBody?: MatchBody): Where {
+  const inBody = matchBody?.(value);
+  if (inBody === "anything") return {};
   const contains = {
     contains: escapeLike(value),
     mode: "insensitive" as const,
@@ -326,11 +347,12 @@ function textWhere(value: string): Where {
       { to: contains },
       { cc: contains },
       { snippet: contains },
+      ...(inBody?.length ? [{ id: { in: inBody } }] : []),
     ],
   };
 }
 
 // Prisma passes LIKE wildcards through, so "50%" would match far too much.
-function escapeLike(value: string) {
+export function escapeLike(value: string) {
   return value.replace(/[\\%_]/g, "\\$&");
 }

@@ -29,8 +29,8 @@ const attachedFiles = new Map<string, Blob>();
 
 /**
  * Adds a file to the mailbox draft. Small files go through our server in one
- * request; larger ones use the provider's upload session so no request
- * reaches the server's body limit.
+ * request; larger ones use the provider's upload session, if it has one, so no
+ * request reaches the server's body limit.
  */
 export async function uploadDraftAttachment({
   emailAccountId,
@@ -62,6 +62,8 @@ export async function uploadDraftAttachment({
         `Could not attach ${attachment.filename}.`,
     );
   const upload: StartDraftAttachmentUploadResponse = await started.json();
+  if (upload.type === "single-request")
+    return uploadInOneRequest({ emailAccountId, draftId, file, attachment });
   if (upload.type === "provider-url") {
     const before = await fetchDraftAttachments({ emailAccountId, draftId });
     await uploadToProviderUrl({

@@ -119,6 +119,19 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+-- Each row change also locks its mailbox. Taking one lock before any row keeps
+-- two statements from each holding a row that the other is waiting for.
+CREATE FUNCTION lock_imap_message_changes() RETURNS trigger AS $$
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtext('ImapMessage'));
+  RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER "ImapMessage_change_lock"
+BEFORE INSERT OR UPDATE ON "ImapMessage"
+FOR EACH STATEMENT EXECUTE FUNCTION lock_imap_message_changes();
+
 CREATE TRIGGER "ImapMessage_revision_insert"
 BEFORE INSERT ON "ImapMessage"
 FOR EACH ROW EXECUTE FUNCTION set_imap_message_revision();
@@ -127,3 +140,27 @@ FOR EACH ROW EXECUTE FUNCTION set_imap_message_revision();
 CREATE TRIGGER "ImapMessage_revision_update"
 BEFORE UPDATE OF "folderId", "seen", "flagged", "draft", "labelIds", "deletedAt", "threadId" ON "ImapMessage"
 FOR EACH ROW EXECUTE FUNCTION set_imap_message_revision();
+
+-- CreateTable
+CREATE TABLE "ImapFilter" (
+    "id" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "from" TEXT NOT NULL,
+    "archive" BOOLEAN NOT NULL DEFAULT false,
+    "mailboxId" TEXT NOT NULL,
+    "labelId" TEXT,
+
+    CONSTRAINT "ImapFilter_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateIndex
+CREATE INDEX "ImapFilter_mailboxId_idx" ON "ImapFilter"("mailboxId");
+
+-- CreateIndex
+CREATE INDEX "ImapFilter_labelId_idx" ON "ImapFilter"("labelId");
+
+-- AddForeignKey
+ALTER TABLE "ImapFilter" ADD CONSTRAINT "ImapFilter_mailboxId_fkey" FOREIGN KEY ("mailboxId") REFERENCES "ImapMailbox"("emailAccountId") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ImapFilter" ADD CONSTRAINT "ImapFilter_labelId_fkey" FOREIGN KEY ("labelId") REFERENCES "ImapLabel"("id") ON DELETE SET NULL ON UPDATE CASCADE;

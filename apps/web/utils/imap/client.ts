@@ -1,4 +1,5 @@
 import { ImapFlow } from "imapflow";
+import { SafeError } from "@/utils/error";
 
 export type ImapSettings = {
   host: string;
@@ -26,6 +27,16 @@ type PooledConnection = {
 
 const IDLE_CLOSE_MS = 60_000;
 const IMPLICIT_TLS_PORT = 993;
+// Refusals that say nothing about the password. Taking them for a wrong one
+// would erase it and disconnect the mailbox.
+const TEMPORARY_REFUSALS = new Set([
+  "UNAVAILABLE",
+  "LIMIT",
+  "INUSE",
+  "SERVERBUG",
+  "CONTACTADMIN",
+  "THROTTLED",
+]);
 
 declare global {
   var imapConnections: Map<string, Promise<PooledConnection>> | undefined;
@@ -38,6 +49,34 @@ globalThis.imapConnections ??= new Map();
 globalThis.imapQueues ??= new Map();
 const connections = globalThis.imapConnections;
 const queues = globalThis.imapQueues;
+
+/** Every stored uid is void once the server renumbers or recreates a folder. */
+export class ImapFolderChangedError extends SafeError {
+  constructor() {
+    super(
+      "This folder changed on the mail server. Please try again in a moment.",
+    );
+    this.name = "ImapFolderChangedError";
+  }
+}
+
+/** Runs `task` in a folder, provided the stored uids still apply to it. */
+export async function withSelectedFolder<T>(
+  client: ImapFlow,
+  folder: { path: string; uidValidity: bigint },
+  options: { readOnly: boolean },
+  task: () => Promise<T>,
+): Promise<T> {
+  const lock = await client.getMailboxLock(folder.path, options);
+  try {
+    if (!client.mailbox || client.mailbox.uidValidity !== folder.uidValidity) {
+      throw new ImapFolderChangedError();
+    }
+    return await task();
+  } finally {
+    lock.release();
+  }
+}
 
 export async function connectImap(settings: ImapSettings): Promise<ImapFlow> {
   const secure =
@@ -135,11 +174,15 @@ function release(mailboxId: string, connection: PooledConnection) {
   connection.idleTimer.unref();
 }
 
-function isAuthenticationFailure(error: unknown) {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "authenticationFailed" in error &&
-    error.authenticationFailed === true
-  );
+export function isAuthenticationFailure(error: unknown) {
+  if (
+    typeof error !== "object" ||
+    error === null ||
+    !("authenticationFailed" in error) ||
+    error.authenticationFailed !== true
+  ) {
+    return false;
+  }
+  const code = "serverResponseCode" in error ? error.serverResponseCode : "";
+  return !TEMPORARY_REFUSALS.has(String(code).toUpperCase());
 }

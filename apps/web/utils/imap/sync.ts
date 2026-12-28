@@ -1,7 +1,11 @@
 import type { FetchMessageObject, ImapFlow, ListResponse } from "imapflow";
 import { simpleParser } from "mailparser";
 import type { Prisma } from "@/generated/prisma/client";
-import { type ImapSettings, withImapConnection } from "@/utils/imap/client";
+import {
+  type ImapSettings,
+  withImapConnection,
+  withSelectedFolder,
+} from "@/utils/imap/client";
 import { resolveFolderRoles } from "@/utils/imap/folders";
 import {
   findPreviewPart,
@@ -37,6 +41,7 @@ const HEADERS = [
 type FolderScan = {
   folderId: string;
   path: string;
+  uidValidity: bigint;
   syncState: string | null;
   newUids: number[];
 };
@@ -95,7 +100,7 @@ async function runSync({
       const messages = await withImapConnection(mailboxId, settings, (client) =>
         fetchMessages(client, scan, batch),
       );
-      await storeMessages(mailboxId, messages);
+      await storeMessages(mailboxId, messages, logger);
       imported += messages.length;
     }
   }
@@ -153,12 +158,7 @@ async function scanFolders(
     (folder) => !listed.some(({ path }) => path === folder.path),
   );
   if (removed.length) {
-    const ids = removed.map((folder) => folder.id);
-    await prisma.imapMessage.updateMany({
-      where: { folderId: { in: ids } },
-      data: { uid: null },
-    });
-    await prisma.imapFolder.deleteMany({ where: { id: { in: ids } } });
+    await forgetFolders(removed.map((folder) => folder.id));
   }
 
   const scans: FolderScan[] = [];
@@ -166,7 +166,8 @@ async function scanFolders(
     const uidValidity = folder.status?.uidValidity ?? BigInt(0);
     const role = roles.get(folder.path) ?? null;
     const previous = known.get(folder.path);
-    const stored = await prisma.imapFolder.upsert({
+    const renumbered = previous && previous.uidValidity !== uidValidity;
+    const store = prisma.imapFolder.upsert({
       where: { mailboxId_path: { mailboxId, path: folder.path } },
       create: {
         mailboxId,
@@ -183,20 +184,26 @@ async function scanFolders(
         uidValidity,
       },
     });
-    const renumbered = previous && previous.uidValidity !== uidValidity;
-    if (renumbered) {
-      await prisma.imapMessage.updateMany({
-        where: { folderId: stored.id },
-        data: { uid: null },
-      });
-    }
+    // Together, so that a crash cannot leave old uids looking valid.
+    const stored = renumbered
+      ? (
+          await prisma.$transaction([
+            prisma.imapMessage.updateMany({
+              where: { folderId: previous.id },
+              data: { uid: null },
+            }),
+            store,
+          ])
+        )[1]
+      : await store;
     const syncState = folderSyncState(folder);
     if (syncState && !renumbered && previous?.syncState === syncState) continue;
     scans.push({
       folderId: stored.id,
       path: folder.path,
+      uidValidity,
       syncState,
-      newUids: await reconcileFolder(client, stored.id, folder),
+      newUids: await reconcileFolder(client, stored, folder),
     });
   }
   return scans;
@@ -222,26 +229,25 @@ async function leaveSelectedFolder(client: ImapFlow) {
 /** Applies deletions and flag changes, and returns the uids not indexed yet. */
 async function reconcileFolder(
   client: ImapFlow,
-  folderId: string,
+  stored: { id: string; path: string; uidValidity: bigint },
   folder: ListResponse,
 ): Promise<number[]> {
   const server = new Map<number, Flags>();
   if (folder.status?.messages) {
-    const lock = await client.getMailboxLock(folder.path, { readOnly: true });
-    try {
+    await withSelectedFolder(client, stored, { readOnly: true }, async () => {
       for await (const message of client.fetch("1:*", {
         uid: true,
         flags: true,
       })) {
+        // Mail marked deleted is only waiting to be purged.
+        if (message.flags?.has("\\Deleted")) continue;
         server.set(message.uid, readFlags(message.flags));
       }
-    } finally {
-      lock.release();
-    }
+    });
   }
 
   const indexed = await prisma.imapMessage.findMany({
-    where: { folderId, uid: { not: null } },
+    where: { folderId: stored.id, uid: { not: null } },
     select: { id: true, uid: true, seen: true, flagged: true, draft: true },
   });
   const vanished: string[] = [];
@@ -297,28 +303,41 @@ export async function indexFolders(client: ImapFlow, mailboxId: string) {
   });
 }
 
+/** Drops folders the server no longer has. The next sync settles their mail. */
+export async function forgetFolders(ids: string[]) {
+  await prisma.imapMessage.updateMany({
+    where: { folderId: { in: ids } },
+    data: { uid: null },
+  });
+  await prisma.imapFolder.deleteMany({ where: { id: { in: ids } } });
+}
+
 /** Indexes messages this app just added to a folder. */
 export async function indexUids(
   client: ImapFlow,
   mailboxId: string,
-  folder: { id: string; path: string },
+  folder: { id: string; path: string; uidValidity: bigint },
   uids: number[],
+  logger: Logger,
 ) {
   const messages = await fetchMessages(
     client,
-    { folderId: folder.id, path: folder.path },
+    {
+      folderId: folder.id,
+      path: folder.path,
+      uidValidity: folder.uidValidity,
+    },
     uids,
   );
-  await storeMessages(mailboxId, messages);
+  await storeMessages(mailboxId, messages, logger);
 }
 
 async function fetchMessages(
   client: ImapFlow,
-  scan: Pick<FolderScan, "folderId" | "path">,
+  scan: Pick<FolderScan, "folderId" | "path" | "uidValidity">,
   uids: number[],
 ): Promise<ImportedMessage[]> {
-  const lock = await client.getMailboxLock(scan.path, { readOnly: true });
-  try {
+  return withSelectedFolder(client, scan, { readOnly: true }, async () => {
     const fetched: FetchMessageObject[] = [];
     for await (const message of client.fetch(
       uids.join(","),
@@ -340,9 +359,7 @@ async function fetchMessages(
         toImportedMessage(message, scan.folderId, snippets.get(message.uid)),
       ),
     );
-  } finally {
-    lock.release();
-  }
+  });
 }
 
 async function fetchSnippets(client: ImapFlow, messages: FetchMessageObject[]) {
@@ -407,26 +424,63 @@ async function toImportedMessage(
   };
 }
 
-async function storeMessages(mailboxId: string, messages: ImportedMessage[]) {
+async function storeMessages(
+  mailboxId: string,
+  messages: ImportedMessage[],
+  logger: Logger,
+) {
   // Oldest first, so a reply finds the thread of the message it answers.
   const sorted = [...messages].sort(
     (a, b) =>
       new Date(a.internalDate).getTime() - new Date(b.internalDate).getTime(),
   );
   for (const message of sorted) {
-    if (await reattachMovedMessage(mailboxId, message)) continue;
-    const id = crypto.randomUUID();
-    await prisma.imapMessage.createMany({
-      data: {
-        ...message,
-        id,
-        mailboxId,
-        threadId: await resolveThreadId(mailboxId, id, message),
-      },
-      // Another path, such as sending, may have indexed it already.
-      skipDuplicates: true,
-    });
+    try {
+      await storeMessage(mailboxId, message);
+    } catch (error) {
+      // One odd message must not stop every later sync. If the database itself
+      // is the problem, this fails too and the sync is tried again.
+      await storeMessage(mailboxId, withoutUntrustedHeaders(message));
+      logger.warn("Indexed a message without its headers", {
+        error,
+        uid: message.uid,
+      });
+    }
   }
+}
+
+async function storeMessage(mailboxId: string, message: ImportedMessage) {
+  if (await reattachMovedMessage(mailboxId, message)) return;
+  const id = crypto.randomUUID();
+  await prisma.imapMessage.createMany({
+    data: {
+      ...message,
+      id,
+      mailboxId,
+      threadId: await resolveThreadId(mailboxId, id, message),
+    },
+    // Another path, such as sending, may have indexed it already.
+    skipDuplicates: true,
+  });
+}
+
+function withoutUntrustedHeaders(message: ImportedMessage): ImportedMessage {
+  return {
+    ...message,
+    rfc822MessageId: null,
+    inReplyTo: null,
+    references: [],
+    subject: message.subject?.slice(0, 500),
+    from: message.from?.slice(0, 500),
+    to: "",
+    cc: null,
+    bcc: null,
+    replyTo: null,
+    dateHeader: null,
+    listUnsubscribe: null,
+    listUnsubscribePost: null,
+    snippet: "",
+  };
 }
 
 // A message another mail client moved vanishes from one folder and appears in

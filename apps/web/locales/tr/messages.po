@@ -108,6 +108,11 @@ msgstr "{0, plural, one {# e-posta işlendi} other {# e-posta işlendi}}"
 msgid "{0, plural, one {# email queued} other {# emails queued}}"
 msgstr "{0, plural, one {# e-posta sıraya alındı} other {# e-posta sıraya alındı}}"
 
+#. placeholder {0}: data.messageCount
+#: components/MailboxSyncStatus.tsx
+msgid "{0, plural, one {# email so far} other {# emails so far}}"
+msgstr "{0, plural, one {şu ana kadar # e-posta} other {şu ana kadar # e-posta}}"
+
 #. placeholder {0}: sender.value
 #: app/(app)/[emailAccountId]/onboarding/UnsubscribeSuggestionRow.tsx
 msgid "{0, plural, one {# email} other {# emails}}"
@@ -1502,6 +1507,10 @@ msgstr "YZ e-postaya göre karar verir"
 msgid "AI files into these folders and can create subfolders inside them. When none fits, it can create a new folder at the drive root."
 msgstr "YZ belgeleri bu klasörlere dosyalar ve içlerinde alt klasörler oluşturabilir. Hiçbiri uymazsa sürücünün kök dizininde yeni bir klasör oluşturabilir."
 
+#: app/(app)/[emailAccountId]/onboarding/StepLabels.tsx
+msgid "AI isn't set up yet. Your choices are saved, and sorting starts once an AI key is added."
+msgstr "Yapay zekâ henüz ayarlanmadı. Seçimleriniz kaydedilir ve bir yapay zekâ anahtarı eklendiğinde sıralama başlar."
+
 #: app/(app)/[emailAccountId]/onboarding/StepIntent.tsx
 msgid "AI labels emails and drafts replies. Keep using Gmail or Outlook."
 msgstr "YZ e-postaları etiketler ve yanıt taslakları hazırlar. Gmail veya Outlook kullanmaya devam edin."
@@ -1530,6 +1539,10 @@ msgstr "YZ gerekçesi"
 #: app/(app)/[emailAccountId]/calendars/CalendarConnections.tsx
 msgid "AI replies based on your real availability"
 msgstr "YZ, gerçek müsaitlik durumunuza göre yanıtlar"
+
+#: app/(app)/[emailAccountId]/onboarding/StepIntent.tsx
+msgid "AI sorts your email into folders and drafts replies. Keep using your current email app."
+msgstr "Yapay zekâ e-postalarınızı klasörlere ayırır ve yanıt taslakları hazırlar. Mevcut e-posta uygulamanızı kullanmaya devam edin."
 
 #: utils/mcp/tool-specs-messages.ts
 msgid "AI writes a short action item from the email"
@@ -3275,6 +3288,10 @@ msgstr "Tümü sekmesinde gösterilecekleri seç"
 #: app/(app)/[emailAccountId]/bulk-archive/BulkArchiveSettingsModal.tsx
 msgid "Choose what happens when you click the action buttons on each category"
 msgstr "Her kategorideki eylem düğmelerine tıkladığınızda ne olacağını seçin"
+
+#: app/(app)/[emailAccountId]/onboarding/StepLabels.tsx
+msgid "Choose where each kind of email goes. Folders also show up in your other email apps, while labels only show here."
+msgstr "Her e-posta türünün nereye gideceğini seçin. Klasörler diğer e-posta uygulamalarınızda da görünür, etiketler yalnızca burada görünür."
 
 #: app/(app)/[emailAccountId]/briefs/DeliveryChannelsSetting.tsx
 msgid "Choose where to receive meeting briefings"
@@ -6730,6 +6747,10 @@ msgstr "Soğuk e-posta engelleyici ile başlarken"
 msgid "Getting started with Slack and Telegram"
 msgstr "Slack ve Telegram ile başlarken"
 
+#: components/MailboxSyncStatus.tsx
+msgid "Getting your email. You can keep going while this runs."
+msgstr "E-postalarınız alınıyor. Bu sırada devam edebilirsiniz."
+
 #: app/(app)/early-access/page.tsx
 msgid "Give us feedback on what features you want to see."
 msgstr "Hangi özellikleri görmek istediğinizi bize bildirin."
@@ -7725,6 +7746,10 @@ msgstr "Buradan oluşturulan anahtarlar yalnızca geçerli gelen kutusu hesabıy
 #: app/(app)/[emailAccountId]/mail/MailSearchFilters.tsx
 msgid "Keywords"
 msgstr "Anahtar kelimeler"
+
+#: app/(app)/[emailAccountId]/onboarding/OnboardingCategories.tsx
+msgid "KINDS OF EMAIL"
+msgstr "E-POSTA TÜRLERİ"
 
 #: app/(app)/[emailAccountId]/assistant/settings/SettingsTab.tsx
 msgid "Knowledge"
@@ -9154,6 +9179,14 @@ msgstr "Yeni temizlik"
 #: app/(app)/shared/activity/ConversationActivity.tsx
 msgid "New comment"
 msgstr "Yeni yorum"
+
+#: app/(app)/[emailAccountId]/onboarding/StepInboxProcessed.tsx
+msgid "New email is sorted as it arrives. Your latest email may still be on its way."
+msgstr "Yeni e-postalar geldiğinde sıralanır. En yeni e-postalarınız hâlâ alınıyor olabilir."
+
+#: app/(app)/[emailAccountId]/onboarding/StepInboxProcessed.tsx
+msgid "New email is sorted the same way as it arrives."
+msgstr "Yeni e-postalar geldiğinde aynı şekilde sıralanır."
 
 #: lib/shortcuts/registry.ts
 msgid "New message"
@@ -10748,6 +10781,10 @@ msgstr "Bölünmüş gelen kutunuzu okuyun"
 msgid "Read-only tools are enabled automatically. Other tools stay off until you turn them on."
 msgstr "Salt okunur araçlar otomatik olarak etkinleştirilir. Diğer araçlar siz açana kadar kapalı kalır."
 
+#: app/(app)/[emailAccountId]/onboarding/StepMailApp.tsx
+msgid "Read, search, and send your email here. Your other email apps keep working as before, and your folders are the same in all of them."
+msgstr "E-postalarınızı burada okuyun, arayın ve gönderin. Diğer e-posta uygulamalarınız eskisi gibi çalışır ve klasörleriniz hepsinde aynıdır."
+
 #: components/assistant-chat/message-part.tsx
 msgid "Reading email..."
 msgstr "E-posta okunuyor..."
@@ -10771,6 +10808,10 @@ msgstr "Temizlemeye hazır"
 #: app/(app)/[emailAccountId]/clean/ConfirmationStep.tsx
 msgid "Ready to clean up your inbox"
 msgstr "Gelen kutunuzu temizlemeye hazır"
+
+#: app/(app)/[emailAccountId]/onboarding/StepInboxProcessed.tsx
+msgid "Ready to sort your email"
+msgstr "E-postalarınız sıralanmaya hazır"
 
 #: app/(app)/[emailAccountId]/onboarding-brief/StepReady.tsx
 msgid "Ready to walk into every meeting prepared?"
@@ -12617,6 +12658,10 @@ msgstr "Bir şeyler ters gitti. Tekrar deneyin."
 msgid "Sorted automatically"
 msgstr "Otomatik olarak sıralandı"
 
+#: app/(app)/[emailAccountId]/onboarding/StepInboxProcessed.tsx
+msgid "Sorting starts once an AI key is added. Until then, your email stays where it is."
+msgstr "Bir yapay zekâ anahtarı eklendiğinde sıralama başlar. O zamana kadar e-postalarınız olduğu yerde kalır."
+
 #: app/(app)/[emailAccountId]/mail/mail-search-query.ts
 #: app/(app)/[emailAccountId]/mail/MailSidebar.tsx
 msgid "Spam"
@@ -13086,6 +13131,10 @@ msgstr "Zorunlu bir alan boş olduğu için entegrasyon eylemi çalıştırılam
 #: app/(app)/[emailAccountId]/assistant/ResultDisplay.tsx
 msgid "The integration isn't connected. Connect it on the Integrations page."
 msgstr "Entegrasyon bağlı değil. Entegrasyonlar sayfasından bağlayın."
+
+#: app/(app)/[emailAccountId]/compose/useComposeDraft.ts
+msgid "The local draft will be discarded. A copy may still exist in your Drafts folder."
+msgstr "Yerel taslak silinecek. Taslaklar klasörünüzde hâlâ bir kopya olabilir."
 
 #: app/(app)/[emailAccountId]/compose/useComposeDraft.ts
 msgid "The local draft will be discarded. A mailbox draft may still exist; check Drafts in Gmail or Outlook."
@@ -14463,6 +14512,10 @@ msgstr "Bildirimleri sohbet uygulamanızda almak ister misiniz? <0>Kanallar sayf
 msgid "Want to receive briefs in Slack?"
 msgstr "Özetleri Slack'te almak ister misiniz?"
 
+#: app/(app)/[emailAccountId]/onboarding/StepInboxProcessed.tsx
+msgid "Want your older email sorted too? Choose how far back to go. Only unread email is included unless you change it."
+msgstr "Eski e-postalarınız da sıralansın mı? Ne kadar geriye gidileceğini seçin. Siz değiştirmedikçe yalnızca okunmamış e-postalar dahil edilir."
+
 #: components/PermissionsConsent.tsx
 msgid "We are missing permissions 😔"
 msgstr "Bazı izinler eksik 😔"
@@ -15084,6 +15137,10 @@ msgid "Your AI Assistant isn't processing emails because all rules are disabled.
 msgstr "Tüm kurallar devre dışı olduğu için yapay zeka asistanınız e-postaları işlemiyor. Başlamak için kuralları etkinleştirin."
 
 #: app/(app)/[emailAccountId]/onboarding/StepWelcome.tsx
+msgid "Your AI email assistant. It sorts your email into folders, drafts your replies, and clears out the clutter."
+msgstr "Yapay zekâ e-posta asistanınız. E-postalarınızı klasörlere ayırır, yanıt taslakları hazırlar ve gereksizleri temizler."
+
+#: app/(app)/[emailAccountId]/onboarding/StepWelcome.tsx
 msgid "Your AI email assistant. It sorts your inbox, drafts your replies, and clears out the clutter, right inside Gmail or Outlook."
 msgstr "Yapay zekâ e-posta asistanınız. Gelen kutunuzu düzenler, yanıt taslakları hazırlar ve karmaşayı temizler; doğrudan Gmail veya Outlook içinde."
 
@@ -15124,6 +15181,10 @@ msgstr "Geri bildiriminiz öğrenmemize yardımcı olur"
 #: app/(app)/[emailAccountId]/onboarding/StepEmailsSorted.tsx
 msgid "Your inbox, automatically sorted"
 msgstr "Gelen kutunuz otomatik olarak düzenlenir"
+
+#: app/(app)/[emailAccountId]/onboarding/StepInboxProcessed.tsx
+msgid "Your latest email is sorted"
+msgstr "En yeni e-postalarınız sıralandı"
 
 #: app/(app)/license/page.tsx
 msgid "Your license is activated"
@@ -15192,6 +15253,10 @@ msgstr "Yanıtınız takviminizi güncelleyecek ve organizatörü bilgilendirece
 #: app/(app)/[emailAccountId]/assistant/settings/PersonalSignatureSetting.tsx
 msgid "Your signature preview will appear here..."
 msgstr "İmza önizlemeniz burada görünecek..."
+
+#: app/(app)/[emailAccountId]/onboarding/StepInboxProcessed.tsx
+msgid "Your sorting choices are saved"
+msgstr "Sıralama seçimleriniz kaydedildi"
 
 #: app/(app)/[emailAccountId]/mail/NewSplitDialog.tsx
 msgid "Your splits"

@@ -19,7 +19,6 @@ export function useSenderCommands(
   const senderActions = useUnsubscribeSender(message);
   const {
     canManageAutoArchive,
-    canUnsubscribeOrBlock,
     isAutoArchived,
     isAutoArchiveStatusLoading,
     isUpdatingAutoArchive,
@@ -30,14 +29,12 @@ export function useSenderCommands(
   } = senderActions;
   const senderCommandContext = useMemo(
     () =>
-      canUnsubscribeOrBlock
+      canManageAutoArchive
         ? {
             emailAccountId,
             isAutoArchived,
             isAutoArchiveDisabled:
-              !canManageAutoArchive ||
-              isAutoArchiveStatusLoading ||
-              isUpdatingAutoArchive,
+              isAutoArchiveStatusLoading || isUpdatingAutoArchive,
             isUnsubscribeDisabled,
             unsubscribeLabel,
             threadId: message?.threadId ?? "",
@@ -47,7 +44,6 @@ export function useSenderCommands(
         : null,
     [
       canManageAutoArchive,
-      canUnsubscribeOrBlock,
       isUnsubscribeDisabled,
       unsubscribeLabel,
       emailAccountId,

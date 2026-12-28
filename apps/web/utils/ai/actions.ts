@@ -8,6 +8,7 @@ import type {
   EmailForAction,
   ExecutedRuleForAction,
 } from "@/utils/ai/types";
+import { isImapProvider } from "@/utils/email/provider-types";
 import type { EmailProvider } from "@/utils/email/types";
 import {
   MailFolderNotFoundError,
@@ -634,7 +635,10 @@ const move_folder: ActionFunction<{
   if (outcome === "folder_not_found" && args.folderName) {
     // Folder IDs belong to one mailbox, so moving the account to another
     // Microsoft tenant invalidates every saved ID while the names carry over.
-    const currentFolderId = await client.findFolderIdByPath(args.folderName);
+    // An IMAP folder deleted in another mail app is made again, as on first use.
+    const currentFolderId = isImapProvider(client.name)
+      ? await client.getOrCreateFolderIdByName(args.folderName)
+      : await client.findFolderIdByPath(args.folderName);
     if (currentFolderId && currentFolderId !== folderIdToUse) {
       folderIdToUse = currentFolderId;
       // Removal learning compares this record with the message's folder, so a

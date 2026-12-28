@@ -26,7 +26,6 @@ import {
   getUserFacingUnsubscribeLink,
 } from "@/utils/parse/unsubscribe";
 import type { ParsedMessage } from "@/utils/types";
-import { isImapProvider } from "@/utils/email/provider-types";
 import { createSearchParams } from "@/utils/url";
 
 /**
@@ -43,7 +42,7 @@ export function useUnsubscribeSender(
   message: Pick<ParsedMessage, "headers" | "threadId"> | null,
 ) {
   const { t } = useLingui();
-  const { emailAccountId, provider } = useAccount();
+  const { emailAccountId } = useAccount();
   const { hasUnsubscribeAccess, mutate: refetchPremium } = usePremium();
   const { PremiumModal, openModal } = usePremiumModal();
   const { queueArchiveSenders } = useArchiveSenderQueueActions(emailAccountId);
@@ -57,9 +56,7 @@ export function useUnsubscribeSender(
   const from = message?.headers.from ?? "";
   const senderEmail = extractEmailAddress(from);
   const senderName = extractNameFromEmail(from);
-  // Auto archive relies on a mail server filter, which IMAP does not offer.
-  const canManageAutoArchive =
-    Boolean(senderEmail) && !isImapProvider(provider);
+  const canManageAutoArchive = Boolean(senderEmail);
   const senderStatsUrl = senderEmail
     ? `/api/user/stats/newsletters?${createSearchParams({
         types: [],

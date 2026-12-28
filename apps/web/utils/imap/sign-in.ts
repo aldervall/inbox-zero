@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { isIPv6 } from "node:net";
 import { APIError } from "better-auth";
 import type { ImapFlow } from "imapflow";
 import { after } from "next/server";
@@ -25,7 +26,9 @@ import { redis } from "@/utils/redis";
 import { INITIAL_MAIL_SPLITS } from "@/utils/split-inbox/initial-splits";
 
 const ATTEMPT_WINDOW_SECONDS = 15 * 60;
-const MAX_ATTEMPTS_PER_ADDRESS = 10;
+// Per address and client, so that a stranger cannot easily lock someone out.
+const MAX_ATTEMPTS_PER_ADDRESS_AND_IP = 10;
+const MAX_ATTEMPTS_PER_ADDRESS = 50;
 const MAX_ATTEMPTS_PER_IP = 30;
 
 type MailboxCredentials = {
@@ -42,11 +45,21 @@ type MailboxCredentials = {
 export async function signInWithMailbox(credentials: MailboxCredentials) {
   const { password, logger } = credentials;
   if (!env.IMAP_LOGIN_ENABLED) throw notEnabledError();
-  const email = await verifyMailboxCredentials(credentials);
+  const email = await verifyMailboxCredentials({
+    ...credentials,
+    mayAskServer: mayBelongToUser,
+  });
 
   const mailbox = await findMailbox(email);
   if (mailbox) {
-    if (!isImapProvider(mailbox.account.provider)) throw alreadyLinkedError();
+    // Others may know the password of a second mailbox, such as a shared one.
+    // It must not open the account of everyone who connected it.
+    if (
+      !isImapProvider(mailbox.account.provider) ||
+      mailbox.user.email.toLowerCase() !== email
+    ) {
+      throw alreadyLinkedError();
+    }
     await assertUserActive(mailbox.userId);
     await updateMailboxPassword({ mailbox, password, logger });
     return { userId: mailbox.userId, emailAccountId: mailbox.id };
@@ -104,20 +117,27 @@ async function verifyMailboxCredentials({
   password,
   clientIp,
   logger,
-}: MailboxCredentials) {
+  mayAskServer,
+}: MailboxCredentials & {
+  mayAskServer?: (email: string) => Promise<boolean>;
+}) {
   if (!isImapEnabled()) throw notEnabledError();
   const email = rawEmail.trim().toLowerCase();
-  const addressKey = createRateLimitKey([
-    "imap-sign-in",
-    "address",
-    hashRateLimitValue(email),
-  ]);
-  await countAttempt(
-    createRateLimitKey(["imap-sign-in", "ip", hashRateLimitValue(clientIp)]),
-    MAX_ATTEMPTS_PER_IP,
-    logger,
-  );
+  const network = getClientNetwork(clientIp);
+  const attemptKey = (...parts: string[]) =>
+    createRateLimitKey(["imap-sign-in", ...parts.map(hashRateLimitValue)]);
+  const addressKey = attemptKey("address", email);
+  const pairKey = attemptKey("address-and-ip", email, network);
+  await countAttempt(attemptKey("ip", network), MAX_ATTEMPTS_PER_IP, logger);
+  await countAttempt(pairKey, MAX_ATTEMPTS_PER_ADDRESS_AND_IP, logger);
   await countAttempt(addressKey, MAX_ATTEMPTS_PER_ADDRESS, logger);
+
+  // The mail server may serve many others. This form must not become a way to
+  // test their passwords, so the answer is the same as for a wrong one.
+  if (mayAskServer && !(await mayAskServer(email))) {
+    logger.warn("Refused mailbox sign-in outside the sign-up allowlist");
+    throw wrongPasswordError();
+  }
 
   let client: ImapFlow;
   try {
@@ -127,7 +147,7 @@ async function verifyMailboxCredentials({
   } catch (error) {
     if (error instanceof ImapAuthenticationError) {
       logger.warn("Mail server rejected mailbox sign-in");
-      throw new SafeError("The email address or password is incorrect.", 401);
+      throw wrongPasswordError();
     }
     // Only the code: a library error can carry parts of the login exchange.
     logger.error("Mail server unreachable during mailbox sign-in", {
@@ -140,7 +160,7 @@ async function verifyMailboxCredentials({
   }
   await client.logout().catch(() => client.close());
 
-  await redis.del(addressKey).catch((error) => {
+  await redis.del(addressKey, pairKey).catch((error) => {
     logger.warn("Could not reset mailbox sign-in attempts", { error });
   });
   return email;
@@ -295,8 +315,34 @@ function findMailbox(email: string) {
       userId: true,
       accountId: true,
       account: { select: { provider: true } },
+      user: { select: { email: true } },
     },
   });
+}
+
+async function mayBelongToUser(email: string) {
+  if (isAllowedAuthSignupEmail(email)) return true;
+  const user = await prisma.user.findUnique({
+    where: { email },
+    select: { id: true },
+  });
+  return Boolean(user);
+}
+
+/** One IPv6 customer usually has a whole /64 to pick addresses from. */
+function getClientNetwork(ip: string) {
+  if (!isIPv6(ip) || ip.includes(".")) return ip;
+  const [head, tail] = ip.split("%")[0].toLowerCase().split("::");
+  const start = head ? head.split(":") : [];
+  const end = tail ? tail.split(":") : [];
+  const zeros =
+    tail === undefined
+      ? []
+      : new Array(8 - start.length - end.length).fill("0");
+  return [...start, ...zeros, ...end]
+    .slice(0, 4)
+    .map((part) => part.replace(/^0+(?=.)/, ""))
+    .join(":");
 }
 
 async function assertUserActive(userId: string) {
@@ -317,6 +363,10 @@ function startSync(emailAccountId: string, logger: Logger) {
       captureException(error, { emailAccountId });
     }
   });
+}
+
+function wrongPasswordError() {
+  return new SafeError("The email address or password is incorrect.", 401);
 }
 
 function notEnabledError() {

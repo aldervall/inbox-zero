@@ -1,4 +1,6 @@
 import { EMAIL_ATTACHMENT_LIMITS } from "@inboxzero/email-editor/core";
+import { isImapProvider } from "@/utils/email/provider-types";
+import type { EmailProvider } from "@/utils/email/types";
 import { SafeError } from "@/utils/error";
 
 /**
@@ -7,6 +9,8 @@ import { SafeError } from "@/utils/error";
  *
  * Every request to our server must stay under the 4.5 MB function payload cap,
  * so files at or above the direct limit go through a provider upload session.
+ * IMAP has no such session. It also needs a server that keeps running, which has
+ * no payload cap, so its files are sent in one request whatever their size.
  */
 export const DRAFT_ATTACHMENT_DIRECT_UPLOAD_LIMIT_BYTES = 3 * 1024 * 1024;
 
@@ -41,6 +45,12 @@ export function assertDraftAttachmentLimits(
     );
   if (totalBytes > EMAIL_ATTACHMENT_LIMITS.maxTotalBytes)
     throw new SafeError("Attachments must total 15 MB or less.");
+}
+
+export function getDirectUploadLimitBytes(provider: EmailProvider["name"]) {
+  return isImapProvider(provider)
+    ? EMAIL_ATTACHMENT_LIMITS.maxFileBytes
+    : DRAFT_ATTACHMENT_DIRECT_UPLOAD_LIMIT_BYTES - 1;
 }
 
 export function usesDirectDraftAttachmentUpload(size: number) {

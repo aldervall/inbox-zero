@@ -29,7 +29,6 @@ import { PremiumTooltip } from "@/components/PremiumAlert";
 import { usePremium } from "@/hooks/usePremium";
 import { usePremiumModal } from "@/app/(app)/premium/PremiumModal";
 import { useAccount } from "@/providers/EmailAccountProvider";
-import { isImapProvider } from "@/utils/email/provider-types";
 import { cn } from "@/utils";
 import { getHttpUnsubscribeLink } from "@/utils/parse/unsubscribe";
 import {
@@ -127,7 +126,7 @@ export function BulkActions({
   const posthog = usePostHog();
   const { hasUnsubscribeAccess, mutate: refetchPremium } = usePremium();
   const { PremiumModal, openModal } = usePremiumModal();
-  const { emailAccountId, provider } = useAccount();
+  const { emailAccountId } = useAccount();
   const onBulkUnsubscribeSuccess = useCallback((items: Newsletter[]) => {
     if (items.length === 0) return;
     setCelebration({
@@ -299,17 +298,13 @@ export function BulkActions({
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" side="top">
-                    {!isImapProvider(provider) && (
-                      <>
-                        <DropdownMenuItem
-                          onClick={() => setAutoArchiveDialogOpen(true)}
-                        >
-                          <ArchiveRestoreIcon className="mr-2 size-4" />
-                          <Trans>Auto-archive future emails</Trans>
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                      </>
-                    )}
+                    <DropdownMenuItem
+                      onClick={() => setAutoArchiveDialogOpen(true)}
+                    >
+                      <ArchiveRestoreIcon className="mr-2 size-4" />
+                      <Trans>Auto-archive future emails</Trans>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
                     <DropdownMenuItem
                       className="text-destructive focus:text-destructive"
                       onClick={() => setDeleteDialogOpen(true)}
