@@ -282,6 +282,8 @@ model EmailAccount {
   classificationFeedback ClassificationFeedback[]
   mailSplits             MailSplit[]
 
+  imapMailbox ImapMailbox?
+
   @@index([userId])
   @@index([lastSummaryEmailAt])
   @@index([lastInboxHealthEmailAt])
@@ -3042,4 +3044,93 @@ model LoopsEmailSource {
   @@unique([campaignId], map: "LoopsEmailSource_campaignId_unversioned_key", where: { emailMessageId: null, campaignId: { not: null } })
   @@index([loopId])
   @@index([campaignId])
+}
+
+// Local index of an IMAP mailbox. IMAP has no stable message ids, threads or
+// change history, so these tables provide them.
+model ImapMailbox {
+  emailAccountId String       @id
+  emailAccount   EmailAccount @relation(fields: [emailAccountId], references: [id], onDelete: Cascade)
+  // Bumped by a trigger on ImapMessage. The row lock makes revisions become
+  // visible in order, so a reader never skips a change that commits late.
+  revision       BigInt       @default(0)
+  // First completed sync. Mail indexed before this is never treated as new.
+  initializedAt  DateTime?
+  lastSyncedAt   DateTime?
+
+  folders  ImapFolder[]
+  messages ImapMessage[]
+  labels   ImapLabel[]
+}
+
+model ImapFolder {
+  // Hex only: the mail client infers roles from words such as "sent" in folder ids.
+  id          String  @id @default(uuid())
+  path        String
+  name        String
+  delimiter   String?
+  role        String? // INBOX, SENT, DRAFT, ARCHIVE, TRASH or SPAM
+  uidValidity BigInt
+  // Server counters at the last full sync. Unchanged counters mean nothing to do.
+  syncState   String?
+
+  mailboxId String
+  mailbox   ImapMailbox   @relation(fields: [mailboxId], references: [emailAccountId], onDelete: Cascade)
+  messages  ImapMessage[]
+
+  @@unique([mailboxId, path])
+}
+
+model ImapMessage {
+  id                  String    @id @default(cuid())
+  createdAt           DateTime  @default(now())
+  revision            BigInt    @default(0) // Set by trigger
+  threadId            String
+  uid                 BigInt? // Null once deleted, or while a move is unconfirmed
+  rfc822MessageId     String?
+  inReplyTo           String?
+  references          String[]  @default([])
+  subject             String    @default("")
+  from                String    @default("")
+  to                  String    @default("")
+  cc                  String?
+  bcc                 String?
+  replyTo             String?
+  dateHeader          String?
+  listUnsubscribe     String?
+  listUnsubscribePost String?
+  snippet             String    @default("")
+  internalDate        DateTime
+  size                Int       @default(0)
+  seen                Boolean   @default(false)
+  flagged             Boolean   @default(false)
+  draft               Boolean   @default(false)
+  hasAttachment       Boolean   @default(false)
+  labelIds            String[]  @default([])
+  processedAt         DateTime? // When automation handled this message
+  deletedAt           DateTime? // Kept as a tombstone so clients learn of it
+
+  mailboxId String
+  mailbox   ImapMailbox @relation(fields: [mailboxId], references: [emailAccountId], onDelete: Cascade)
+  folderId  String?
+  folder    ImapFolder? @relation(fields: [folderId], references: [id], onDelete: SetNull)
+
+  @@unique([folderId, uid])
+  @@index([mailboxId, revision])
+  @@index([mailboxId, threadId])
+  @@index([mailboxId, rfc822MessageId])
+  @@index([mailboxId, internalDate])
+}
+
+model ImapLabel {
+  id              String   @id @default(cuid())
+  createdAt       DateTime @default(now())
+  name            String
+  backgroundColor String?
+  textColor       String?
+
+  mailboxId String
+  mailbox   ImapMailbox @relation(fields: [mailboxId], references: [emailAccountId], onDelete: Cascade)
+
+  @@unique([mailboxId, name])
 }
